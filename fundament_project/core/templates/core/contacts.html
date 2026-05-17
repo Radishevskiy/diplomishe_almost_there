@@ -1,0 +1,385 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="{% static 'css/contacts.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h1 class="mb-4">Контакты</h1>
+        
+        <div class="row">
+            <!-- Левая колонка: форма -->
+            <div class="col-lg-8">
+                {% if settings %}
+                <div class="card mb-4 contact-info-card">
+                    <div class="card-body">
+                        <h5 class="card-title">Контактная информация</h5>
+                        <p><strong>Телефон:</strong> {{ settings.contact_phone }}</p>
+                        <p><strong>Email:</strong> {{ settings.contact_email }}</p>
+                        {% if settings.address %}
+                        <p><strong>Адрес:</strong> {{ settings.address }}</p>
+                        {% endif %}
+                        {% if settings.working_hours %}
+                        <p><strong>Часы работы:</strong> {{ settings.working_hours }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endif %}
+                
+                <div class="card contact-form-card">
+                    <div class="card-header bg-primary text-white" id="formHeader">
+                        <h5 class="mb-0" id="formTitle">Форма обратной связи</h5>
+                    </div>
+                    <div class="card-body">
+                        <form method="post" id="contactForm">
+                            {% csrf_token %}
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="name" class="form-label">Ваше имя *</label>
+                                    <input type="text" class="form-control" id="name" name="name" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="email" class="form-label">Email *</label>
+                                    <input type="email" class="form-control" id="email" name="email" required>
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="phone" class="form-label">Телефон *</label>
+                                    <input type="tel" class="form-control" id="phone" name="phone" placeholder="+7 (___) ___-__-__" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="subject_type" class="form-label">Тема сообщения *</label>
+                                    <select class="form-select" id="subject_type" name="subject_type" required>
+                                        <option value="" selected disabled>Выберите тему</option>
+                                        <option value="general">Общий вопрос</option>
+                                        <option value="order">Заказ товара</option>
+                                        <option value="news">Вопрос по новостям</option>
+                                        <option value="material">Предложение материала</option>
+                                        <option value="error">Сообщение об ошибке</option>
+                                        <option value="cooperation">Сотрудничество</option>
+                                        <option value="advertisement">Реклама на сайте</option>
+                                        <option value="other">Другое (укажите свою тему)</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3" id="custom-subject-group">
+                                <label for="custom_subject" class="form-label">Укажите свою тему *</label>
+                                <input type="text" class="form-control" id="custom_subject" name="custom_subject" 
+                                       placeholder="Введите тему вашего сообщения...">
+                                <div class="form-text">Пожалуйста, кратко опишите тему вашего обращения</div>
+                            </div>
+                            
+                            <!-- Блок для заказа товара -->
+                            <div id="order-fields" style="display: none;">
+                                <div class="order-fields-group">
+                                    <h6><i class="bi bi-cart"></i> Информация о заказе</h6>
+                                    
+                                    <div class="order-info-message" id="order-info-message">
+                                        <i class="bi bi-info-circle"></i>
+                                        <span id="order-info-text">Загрузка...</span>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label class="form-label">Товар *</label>
+                                        <div class="product-select-row">
+                                            <img id="product_thumbnail" class="product-thumb" style="width: 100px; height: 80px; object-fit: cover;" src="{% static 'images/no-image.jpg' %}" alt="Фото товара">
+                                            <div class="product-info" style="flex: 2;">
+                                                <input type="text" class="form-control" id="selected_product_name_display" readonly 
+                                                       placeholder="{% if pre_selected_product %}{{ pre_selected_product.name }}{% else %}Товар не выбран{% endif %}"
+                                                       style="min-height: 60px;">
+                                                <input type="hidden" id="product_slug" name="product_slug" value="{% if pre_selected_product %}{{ pre_selected_product.slug }}{% endif %}">
+                                                <input type="hidden" id="product_id" name="product_id" value="{% if pre_selected_product %}{{ pre_selected_product.id }}{% endif %}">
+                                                <input type="hidden" id="product_stock" name="product_stock" value="{% if pre_selected_product %}{{ pre_selected_product.stock }}{% endif %}">
+                                                <input type="hidden" id="product_image" name="product_image" value="{% if pre_selected_product %}{{ pre_selected_product.get_main_image_url }}{% endif %}">
+                                            </div>
+                                            <a href="{% url 'catalog_home' %}" class="btn btn-outline-primary btn-select" id="selectProductBtn" style="flex-shrink: 0; white-space: nowrap;">
+                                                <i class="bi bi-search"></i> Выбрать товар
+                                            </a>
+                                        </div>
+                                        <div class="form-text">Нажмите "Выбрать товар", чтобы перейти в каталог</div>
+                                    </div>
+                                    
+                                    <div class="quantity-row">
+                                        <div class="form-group">
+                                            <label for="quantity" class="form-label">Необходимое количество *</label>
+                                            <input type="number" class="form-control" id="quantity" name="quantity" value="1" min="1" step="1" required>
+                                            <div id="quantity-warning" class="stock-status" style="display: none;"></div>
+                                            <div class="form-text quantity-hint">Укажите необходимое вам количество товара</div>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="stock_quantity" class="form-label">В наличии на складе</label>
+                                            <input type="text" class="form-control" id="stock_quantity" readonly 
+                                                   value="{% if pre_selected_product %}{{ pre_selected_product.stock }} шт.{% else %}0 шт.{% endif %}">
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="price-row" style="display: flex; gap: 15px; margin-bottom: 1rem;">
+                                        <div class="form-group" style="flex: 1;">
+                                            <label for="unit_price" class="form-label">Цена за единицу (₽)</label>
+                                            <input type="text" class="form-control" id="unit_price" name="unit_price" readonly 
+                                                   value="{% if pre_selected_product %}{{ pre_selected_product.price|default:'0' }}{% else %}0{% endif %}"
+                                                   style="background-color: #e9ecef;">
+                                        </div>
+                                        <div class="form-group" style="flex: 1;">
+                                            <label for="total_price" class="form-label">Общая стоимость (₽)</label>
+                                            <input type="text" class="form-control" id="total_price" name="total_price" readonly 
+                                                   value="{% if pre_selected_product %}{{ pre_selected_product.price|default:'0' }}{% else %}0{% endif %}"
+                                                   style="background-color: #e9ecef; font-weight: bold; color: #0d6efd;">
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label class="delivery-label">Способ получения *</label>
+                                        <div class="delivery-row">
+                                            <div class="delivery-options-col">
+                                                <div class="delivery-options">
+                                                    <div class="delivery-option">
+                                                        <input type="radio" name="delivery_method" id="delivery_pickup" value="pickup" checked>
+                                                        <label for="delivery_pickup">📦 Самовывоз</label>
+                                                    </div>
+                                                    <div class="delivery-option">
+                                                        <input type="radio" name="delivery_method" id="delivery_delivery" value="delivery">
+                                                        <label for="delivery_delivery">🚚 Доставка</label>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="delivery-details-col">
+                                                <div id="pickup_points_block">
+                                                    <div class="delivery-label" style="margin-bottom: 0.5rem;">Выберите магазин для самовывоза:</div>
+                                                    <div class="pickup-points">
+                                                        <div class="pickup-point">
+                                                            <input type="radio" name="pickup_point" value="pochta" id="pickup_pochta" checked>
+                                                            <label for="pickup_pochta">🏪 Магазин на Почтовой, 17</label>
+                                                            <a href="#" class="map-link scroll-to-map" data-shop-index="0">📍 на карте</a>
+                                                        </div>
+                                                        <div class="pickup-point">
+                                                            <input type="radio" name="pickup_point" value="puchkovka" id="pickup_puchkovka">
+                                                            <label for="pickup_puchkovka">🏪 Магазин на Пучковке, 17А</label>
+                                                            <a href="#" class="map-link scroll-to-map" data-shop-index="1">📍 на карте</a>
+                                                        </div>
+                                                        <div class="pickup-point">
+                                                            <input type="radio" name="pickup_point" value="magistral" id="pickup_magistral">
+                                                            <label for="pickup_magistral">🏪 Магазин на Магистральном, 17</label>
+                                                            <a href="#" class="map-link scroll-to-map" data-shop-index="2">📍 на карте</a>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div id="delivery_address_block" style="display: none;">
+                                                    <div class="delivery-label" style="margin-bottom: 0.5rem;">Укажите адрес доставки:</div>
+                                                    <textarea class="form-control" id="delivery_address" name="delivery_address" rows="2" placeholder="Укажите город, улицу, дом, квартиру..." style="max-height: 150px; resize: vertical;"></textarea>
+                                                    
+                                                    <div id="delivery-notice" class="delivery-notice">
+                                                        <i class="bi bi-info-circle me-2"></i>
+                                                        <span>За доставку может взиматься дополнительная плата. Точная стоимость будет рассчитана менеджером и согласована с вами.</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label class="delivery-label">Способ оплаты *</label>
+                                        <div class="payment-options">
+                                            <div class="payment-option">
+                                                <input type="radio" name="payment_method" value="cash" id="payment_cash" checked>
+                                                <label for="payment_cash">💰 Наличные</label>
+                                            </div>
+                                            <div class="payment-option">
+                                                <input type="radio" name="payment_method" value="card" id="payment_card">
+                                                <label for="payment_card">💳 Безналичная оплата</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label for="order_comment" class="form-label">Комментарий к заказу</label>
+                                        <textarea class="form-control" id="order_comment" name="order_comment" rows="3" placeholder="Дополнительные пожелания по заказу..."></textarea>
+                                        <div class="form-text">Укажите любые дополнительные пожелания или уточнения</div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Поле сообщения -->
+                            <div class="mb-3" id="message-field">
+                                <label for="message" class="form-label">Сообщение *</label>
+                                <textarea class="form-control" id="message" name="message" rows="8" required 
+                                          placeholder="Опишите ваш вопрос или предложение подробно..."></textarea>
+                                <div class="form-text">Чем подробнее вы опишете вашу ситуацию, тем точнее мы сможем ответить</div>
+                            </div>
+                            
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-primary btn-lg" id="submitBtn">
+                                    <i class="bi bi-send"></i> <span id="submitBtnText">Отправить сообщение</span>
+                                </button>
+                            </div>
+                            
+                            <div class="mt-3 text-center">
+                                <small class="text-muted">
+                                    <i class="bi bi-info-circle"></i> Поля, отмеченные *, обязательны для заполнения
+                                </small>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Правая колонка -->
+            <div class="col-lg-4">
+                <div class="right-column-wrapper">
+                    <div class="card mb-4 popular-topics-card">
+                        <div class="card-body">
+                            <h5 class="card-title">Популярные темы</h5>
+                            <div class="list-group list-group-flush">
+                                <div class="list-group-item">
+                                    <div class="d-flex w-100 justify-content-between">
+                                        <h6 class="mb-1">Общие вопросы</h6>
+                                        <small class="text-muted">Часто</small>
+                                    </div>
+                                    <p class="mb-1">Информация о проекте, функционале сайта</p>
+                                </div>
+                                <div class="list-group-item">
+                                    <div class="d-flex w-100 justify-content-between">
+                                        <h6 class="mb-1">Заказ товара</h6>
+                                        <small class="text-muted">Часто</small>
+                                    </div>
+                                    <p class="mb-1">Оформление заказа, доставка, оплата</p>
+                                </div>
+                                <div class="list-group-item">
+                                    <div class="d-flex w-100 justify-content-between">
+                                        <h6 class="mb-1">Предложения материалов</h6>
+                                        <small class="text-muted">Регулярно</small>
+                                    </div>
+                                    <p class="mb-1">Добавление новых материалов в каталог</p>
+                                </div>
+                                <div class="list-group-item">
+                                    <div class="d-flex w-100 justify-content-between">
+                                        <h6 class="mb-1">Сообщения об ошибках</h6>
+                                        <small class="text-muted">Иногда</small>
+                                    </div>
+                                    <p class="mb-1">Технические проблемы, недочеты на сайте</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card social-contacts-card">
+                        <div class="card-body">
+                            <h5 class="card-title"><i class="bi bi-chat-dots text-primary"></i> Связь с нами</h5>
+                            <div class="social-links">
+                                <a href="https://vk.com/fundament" class="social-link" target="_blank" rel="noopener noreferrer">
+                                    <div class="social-icon vk">
+                                        <i class="fab fa-vk"></i>
+                                    </div>
+                                    <div class="social-info">
+                                        <div class="social-name">ВКонтакте</div>
+                                        <div class="social-username">@fundament_stroi</div>
+                                    </div>
+                                    <div class="social-link-arrow">
+                                        <i class="bi bi-chevron-right"></i>
+                                    </div>
+                                </a>
+                                <a href="https://imax.ru/fundament" class="social-link" target="_blank" rel="noopener noreferrer">
+                                    <div class="social-icon" style="background: #0055ff;">
+                                        <i class="fas fa-comment"></i>
+                                    </div>
+                                    <div class="social-info">
+                                        <div class="social-name">МАКС</div>
+                                        <div class="social-username">@fundament_stroi</div>
+                                    </div>
+                                    <div class="social-link-arrow">
+                                        <i class="bi bi-chevron-right"></i>
+                                    </div>
+                                </a>
+                                <a href="mailto:info@fundament.ru" class="social-link">
+                                    <div class="social-icon mail">
+                                        <i class="bi bi-envelope-fill"></i>
+                                    </div>
+                                    <div class="social-info">
+                                        <div class="social-name">Email</div>
+                                        <div class="social-username">info@fundament.ru</div>
+                                    </div>
+                                    <div class="social-link-arrow">
+                                        <i class="bi bi-chevron-right"></i>
+                                    </div>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Карта + блок адресов -->
+            <div class="contacts-wrapper">
+                <div class="contacts-left">
+                    <div class="yandex-map-container">
+                        <div id="map"></div>
+                    </div>
+                </div>
+                <div class="contacts-right">
+                    <div class="address-sidebar">
+                        <div class="address-sidebar-header">
+                            <i class="bi bi-shop"></i> Наши магазины
+                        </div>
+                        <div class="address-list">
+                            <div class="address-item" data-shop-index="0">
+                                <h6><i class="bi bi-geo-alt"></i> Магазин на Почтовой</h6>
+                                <p>Почтовая улица, 17</p>
+                                <small><i class="bi bi-clock"></i> Пн-Пт: 9:00-19:00, Сб: 10:00-17:00</small>
+                            </div>
+                            <div class="address-item" data-shop-index="1">
+                                <h6><i class="bi bi-geo-alt"></i> Магазин на Пучковке</h6>
+                                <p>улица Пучковка, 17А</p>
+                                <small><i class="bi bi-clock"></i> Пн-Пт: 9:00-20:00, Сб: 10:00-18:00</small>
+                            </div>
+                            <div class="address-item" data-shop-index="2">
+                                <h6><i class="bi bi-geo-alt"></i> Магазин на Магистральном</h6>
+                                <p>Магистральный проезд, 17</p>
+                                <small><i class="bi bi-clock"></i> Пн-Пт: 9:00-18:00, Сб: 10:00-16:00</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Скрытый контейнер для сообщений Django -->
+<div id="django-messages" style="display: none;">
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://api-maps.yandex.ru/2.1/?apikey=896e1f56-813d-4461-97f9-556c27efa890&lang=ru_RU" type="text/javascript"></script>
+<script src="https://cdn.jsdelivr.net/npm/imask@6.4.3/dist/imask.min.js"></script>
+<script>
+    window.contactsData = {
+        preSelectedProduct: {
+            id: '{{ pre_selected_product.id|default:"" }}',
+            name: '{{ pre_selected_product.name|default:""|escapejs }}',
+            stock: '{{ pre_selected_product.stock|default:"0" }}',
+            price: '{{ pre_selected_product.price|default:"0" }}',
+            slug: '{{ pre_selected_product.slug|default:"" }}',
+            main_image: '{% if pre_selected_product %}{{ pre_selected_product.get_main_image_url }}{% else %}{% static "images/no-image.jpg" %}{% endif %}'
+        }
+    };
+</script>
+<script src="{% static 'js/contacts.js' %}"></script>
+{% endblock %}

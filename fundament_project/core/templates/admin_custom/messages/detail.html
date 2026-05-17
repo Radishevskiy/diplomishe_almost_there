@@ -1,0 +1,93 @@
+{% extends "admin_custom/base.html" %}
+
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <div class="form-card">
+        <div class="form-header">
+            <h2><i class="fas fa-envelope"></i> {{ title }}</h2>
+        </div>
+        
+        <form method="post" class="form-body">
+            {% csrf_token %}
+            
+            <div class="message-detail">
+                <div class="message-header">
+                    <div class="message-sender">
+                        <div class="sender-icon">
+                            <i class="fas fa-user-circle"></i>
+                        </div>
+                        <div class="sender-info">
+                            <h3>{{ message.name }}</h3>
+                            <div class="sender-contacts">
+                                <span><i class="fas fa-envelope"></i> {{ message.email }}</span>
+                                {% if message.phone %}
+                                <span><i class="fas fa-phone"></i> {{ message.phone }}</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="message-date">
+                        <i class="fas fa-calendar-alt"></i> {{ message.created_at|date:"d.m.Y H:i:s" }}
+                    </div>
+                </div>
+                
+                <div class="message-subject">
+                    <label>Тема сообщения</label>
+                    <div class="subject-box">
+                        <strong>{{ message.get_full_subject }}</strong>
+                    </div>
+                </div>
+                
+                <div class="message-content">
+                    <label>Текст сообщения</label>
+                    <div class="message-box">
+                        {{ message.message|linebreaks }}
+                    </div>
+                </div>
+                
+                <div class="message-status">
+                    <label>Статус сообщения</label>
+                    <select name="status" class="status-select">
+                        <option value="new" {% if message.status == 'new' %}selected{% endif %}>🆕 Новое</option>
+                        <option value="read" {% if message.status == 'read' %}selected{% endif %}>📖 Прочитано</option>
+                        <option value="answered" {% if message.status == 'answered' %}selected{% endif %}>✉️ Отвечено</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="form-actions">
+                <a href="{% url 'custom_admin:message_list' %}" class="btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Назад к списку
+                </a>
+                <button type="submit" class="btn-primary">
+                    <i class="fas fa-save"></i> Сохранить статус
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function copyAnswer() {
+    const answerText = document.getElementById('answerText');
+    const email = '{{ message.email }}';
+    const name = '{{ message.name }}';
+    const subject = '{{ message.get_full_subject }}';
+    
+    const fullAnswer = `Здравствуйте, ${name}!
+
+${answerText.value}
+
+---
+С уважением,
+Администрация сайта "Фундамент"
+${window.location.origin}`;
+    
+    navigator.clipboard.writeText(fullAnswer).then(function() {
+        alert('Ответ скопирован! Отправьте его на email: ' + email);
+    });
+}
+</script>
+{% endblock %}

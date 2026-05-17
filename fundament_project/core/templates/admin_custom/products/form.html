@@ -1,0 +1,314 @@
+{% extends "admin_custom/base.html" %}
+
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <div class="form-card">
+        <div class="form-header">
+            <h2><i class="fas fa-box"></i> {{ title }}</h2>
+        </div>
+        
+        <form method="post" enctype="multipart/form-data" class="form-body">
+            {% csrf_token %}
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Название товара *</label>
+                    <input type="text" name="name" id="id_name" value="{{ product.name|default:'' }}" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>URL (slug)</label>
+                    <input type="text" name="slug" id="id_slug" value="{{ product.slug|default:'' }}" placeholder="автоматически из названия">
+                    <small class="form-help">Оставьте пустым для автоматической генерации</small>
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Подкатегория *</label>
+                    <select name="subcategory" required>
+                        <option value="">Выберите подкатегорию</option>
+                        {% for subcat in subcategories %}
+                        <option value="{{ subcat.id }}" {% if product.subcategory.id == subcat.id %}selected{% endif %}>
+                            {{ subcat.category.name }} → {{ subcat.name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Статус</label>
+                    <div class="checkbox-group">
+                        <input type="checkbox" name="is_active" {% if product.is_active or not product %}checked{% endif %} id="is_active">
+                        <label for="is_active">Активен</label>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Цена (₽) *</label>
+                    <input type="number" name="price" step="0.01" value="{{ product.price|default:'' }}" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Количество на складе</label>
+                    <input type="number" name="stock" value="{{ product.stock|default:'0' }}">
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>Краткое описание *</label>
+                <textarea name="short_description" rows="3" style="max-width: 100%; max-height: 150px; min-height: 80px;" required>{{ product.short_description|default:'' }}</textarea>
+            </div>
+            
+            <div class="form-group">
+                <label>Полное описание *</label>
+                <textarea name="full_description" rows="8" style="max-width: 100%; max-height: 400px; min-height: 200px;" required>{{ product.full_description|default:'' }}</textarea>
+            </div>
+            
+<!-- Характеристики в JSON формате -->
+<div class="form-group">
+    <label>Характеристики (JSON формат)</label>
+    <textarea name="characteristics" id="id_characteristics" rows="10" class="json-editor" placeholder='{
+    "Материал": "Дерево",
+    "Размер": "100x50 см",
+    "Цвет": "Дуб"
+}'>{% if characteristics_json %}{{ characteristics_json|safe }}{% elif product.characteristics %}{% autoescape off %}{% with chars_json=product.characteristics|safe %}{{ chars_json|stringformat:"s"|cut:"'"|cut:"u'" }}{% endwith %}{% endautoescape %}{% endif %}</textarea>
+    <small class="form-help">
+        Введите характеристики в формате JSON. Ключ и значение должны быть в двойных кавычках.<br>
+        Пример: {"Материал": "Дерево", "Размер": "100x50 см"}
+    </small>
+    <div class="json-help">
+        <button type="button" id="formatJsonBtn" class="btn-secondary" style="margin-top: 10px; padding: 5px 10px;">
+            <i class="fas fa-code"></i> Отформатировать
+        </button>
+        <button type="button" id="validateJsonBtn" class="btn-secondary" style="margin-top: 10px; padding: 5px 10px;">
+            <i class="fas fa-check"></i> Проверить
+        </button>
+    </div>
+    <div id="jsonMessage" style="margin-top: 10px;"></div>
+</div>
+            
+            <!-- Основное изображение -->
+            <div class="form-group">
+                <label>Основное изображение *</label>
+                <input type="file" name="main_image" accept="image/*" id="main_image_input">
+            </div>
+            
+            <!-- Дополнительные изображения (до 6 шт.) -->
+            <div class="form-group">
+                <label>Дополнительные изображения (до 6 шт.)</label>
+                <div class="form-row" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;">
+                    <div class="form-group"><label>Фото 1</label><input type="file" name="additional_image_1"></div>
+                    <div class="form-group"><label>Фото 2</label><input type="file" name="additional_image_2"></div>
+                    <div class="form-group"><label>Фото 3</label><input type="file" name="additional_image_3"></div>
+                    <div class="form-group"><label>Фото 4</label><input type="file" name="additional_image_4"></div>
+                    <div class="form-group"><label>Фото 5</label><input type="file" name="additional_image_5"></div>
+                    <div class="form-group"><label>Фото 6</label><input type="file" name="additional_image_6"></div>
+                </div>
+                <small class="form-help">Можно загрузить до 6 дополнительных изображений.</small>
+            </div>
+            
+            <div class="form-actions">
+                <a href="{% url 'custom_admin:product_list' %}" class="btn-secondary">
+                    <i class="fas fa-times"></i> Отмена
+                </a>
+                <button type="submit" class="btn-primary">
+                    <i class="fas fa-save"></i> Сохранить
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+// ========== ТРАНСЛИТЕРАЦИЯ (работает с любым регистром) ==========
+function transliterate(word) {
+    const letters = {
+        'а': 'a', 'б': 'b', 'в': 'v', 'г': 'g', 'д': 'd', 'е': 'e', 'ё': 'yo', 'ж': 'zh',
+        'з': 'z', 'и': 'i', 'й': 'y', 'к': 'k', 'л': 'l', 'м': 'm', 'н': 'n', 'о': 'o',
+        'п': 'p', 'р': 'r', 'с': 's', 'т': 't', 'у': 'u', 'ф': 'f', 'х': 'kh', 'ц': 'ts',
+        'ч': 'ch', 'ш': 'sh', 'щ': 'shch', 'ъ': '', 'ы': 'y', 'ь': '', 'э': 'e', 'ю': 'yu', 'я': 'ya'
+    };
+    let result = '';
+    for (let ch of word) {
+        const lowerCh = ch.toLowerCase();
+        if (letters[lowerCh]) {
+            result += letters[lowerCh];
+        } else if (ch === ' ') {
+            result += '-';
+        } else if (/[a-z0-9]/i.test(ch)) {
+            result += ch.toLowerCase();
+        } else {
+            result += '-';
+        }
+    }
+    result = result.replace(/-+/g, '-');
+    result = result.replace(/^-|-$/g, '');
+    return result;
+}
+
+const nameField = document.getElementById('id_name');
+const slugField = document.getElementById('id_slug');
+let slugEdited = false;
+
+// Если slug уже заполнен (при редактировании) — считаем, что пользователь его задал
+if (slugField && slugField.value.trim() !== '') {
+    slugEdited = true;
+}
+
+if (nameField && slugField) {
+    nameField.addEventListener('input', function() {
+        if (!slugEdited) {
+            slugField.value = transliterate(this.value);
+        }
+    });
+    slugField.addEventListener('input', function() {
+        slugEdited = true;
+    });
+}
+
+// ========== JSON ХАРАКТЕРИСТИКИ (остаётся без изменений) ==========
+const jsonTextarea = document.getElementById('id_characteristics');
+const formatBtn = document.getElementById('formatJsonBtn');
+const validateBtn = document.getElementById('validateJsonBtn');
+const jsonMessage = document.getElementById('jsonMessage');
+
+function formatJson() {
+    try {
+        const text = jsonTextarea.value.trim();
+        if (!text) {
+            jsonTextarea.value = '{}';
+            return;
+        }
+        const json = JSON.parse(text);
+        jsonTextarea.value = JSON.stringify(json, null, 4);
+        showMessage('✅ JSON отформатирован', 'success');
+    } catch(e) {
+        showMessage('❌ Ошибка: ' + e.message, 'error');
+    }
+}
+
+function validateJson() {
+    try {
+        const text = jsonTextarea.value.trim();
+        if (!text) {
+            showMessage('⚠️ Поле пустое', 'warning');
+            return;
+        }
+        const json = JSON.parse(text);
+        if (typeof json === 'object' && json !== null) {
+            const count = Object.keys(json).length;
+            showMessage(`✅ JSON валиден! Найдено ${count} характеристик(а)`, 'success');
+        } else {
+            showMessage('❌ JSON должен быть объектом {...}', 'error');
+        }
+    } catch(e) {
+        showMessage('❌ Ошибка валидации: ' + e.message, 'error');
+    }
+}
+
+function showMessage(msg, type) {
+    jsonMessage.innerHTML = `<div class="alert alert-${type}" style="padding: 10px; border-radius: 5px; background: ${type === 'success' ? '#d4edda' : type === 'error' ? '#f8d7da' : '#fff3cd'}; color: ${type === 'success' ? '#155724' : type === 'error' ? '#721c24' : '#856404'}; border: 1px solid ${type === 'success' ? '#c3e6cb' : type === 'error' ? '#f5c6cb' : '#ffeeba'};">${msg}</div>`;
+    setTimeout(() => {
+        if (jsonMessage.innerHTML === msg || jsonMessage.innerHTML.includes(msg)) {
+            jsonMessage.innerHTML = '';
+        }
+    }, 3000);
+}
+
+if (formatBtn) {
+    formatBtn.addEventListener('click', formatJson);
+}
+
+if (validateBtn) {
+    validateBtn.addEventListener('click', validateJson);
+}
+
+// Автоматическая валидация перед отправкой
+const form = document.querySelector('form');
+if (form) {
+    form.addEventListener('submit', function(e) {
+        const text = jsonTextarea.value.trim();
+        if (text && text !== '{}') {
+            try {
+                JSON.parse(text);
+            } catch(e) {
+                e.preventDefault();
+                showMessage('❌ Неверный JSON формат! Исправьте ошибки перед сохранением.', 'error');
+                jsonTextarea.focus();
+            }
+        }
+    });
+}
+</script>
+
+<style>
+.characteristics-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+.characteristics-header h4 {
+    margin: 0;
+}
+.char-item input {
+    padding: 8px 12px;
+    border: 1px solid #dee2e6;
+    border-radius: 6px;
+}
+.additional_image_preview {
+    text-align: center;
+}
+.additional_image_preview img {
+    border: 1px solid #dee2e6;
+}
+
+/* Стили для JSON редактора */
+.json-editor {
+    background: #f8f9fa;
+    border: 1px solid #ced4da;
+    border-radius: 6px;
+    padding: 12px;
+    font-family: 'Courier New', monospace;
+    font-size: 13px;
+    line-height: 1.5;
+    width: 100%;
+    resize: vertical;
+}
+
+.json-editor:focus {
+    border-color: #4a90e2;
+    outline: none;
+    box-shadow: 0 0 0 0.2rem rgba(74, 144, 226, 0.25);
+}
+
+.json-help {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.alert-success {
+    background: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+}
+
+.alert-error {
+    background: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+}
+
+.alert-warning {
+    background: #fff3cd;
+    color: #856404;
+    border: 1px solid #ffeeba;
+}
+</style>
+{% endblock %}

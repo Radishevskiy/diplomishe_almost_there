@@ -1,0 +1,537 @@
+{% extends "admin_custom/base.html" %}
+{% load static %}
+
+{% block page_title %}Дашборд{% endblock %}
+
+{% block content %}
+<div class="dashboard">
+    <!-- Статистика 4 карточки -->
+<div class="stats-grid">
+    <!-- Статьи -->
+    <a href="{% url 'custom_admin:article_list' %}" class="stat-card-link">
+        <div class="stat-card">
+            <div class="stat-icon blue">
+                <i class="fas fa-newspaper"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-value">{{ stats.articles.total|default:"0" }}</div>
+                <div class="stat-label">Статьи</div>
+                <div class="stat-sub">
+                    <span class="text-success">✓ {{ stats.articles.published|default:"0" }} опубл.</span>
+                    <span class="text-warning">📝 {{ stats.articles.draft|default:"0" }} черн.</span>
+                </div>
+            </div>
+        </div>
+    </a>
+    
+    <!-- Товары -->
+    <a href="{% url 'custom_admin:product_list' %}" class="stat-card-link">
+        <div class="stat-card">
+            <div class="stat-icon green">
+                <i class="fas fa-box"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-value">{{ stats.products.total|default:"0" }}</div>
+                <div class="stat-label">Товары</div>
+                <div class="stat-sub">
+                    <span class="text-success">✓ {{ stats.products.active|default:"0" }} актив.</span>
+                    <span class="text-danger">⚠️ {{ stats.products.low_stock|default:"0" }} мало</span>
+                </div>
+            </div>
+        </div>
+    </a>
+    
+    <!-- Заказы -->
+    <a href="{% url 'custom_admin:order_list' %}" class="stat-card-link">
+        <div class="stat-card">
+            <div class="stat-icon yellow">
+                <i class="fas fa-shopping-cart"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-value">{{ stats.orders.total|default:"0" }}</div>
+                <div class="stat-label">Заказы</div>
+                <div class="stat-sub">
+                    <span class="text-warning">🆕 {{ stats.orders.new|default:"0" }} новых</span>
+                    <span class="text-success">✓ {{ stats.orders.completed|default:"0" }} выполн.</span>
+                </div>
+            </div>
+        </div>
+    </a>
+    
+    <!-- Сообщения -->
+    <a href="{% url 'custom_admin:message_list' %}" class="stat-card-link">
+        <div class="stat-card">
+            <div class="stat-icon purple">
+                <i class="fas fa-envelope"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-value">{{ stats.messages.total|default:"0" }}</div>
+                <div class="stat-label">Сообщения</div>
+                <div class="stat-sub">
+                    <span class="text-warning">🆕 {{ stats.messages.new|default:"0" }} новых</span>
+                </div>
+            </div>
+        </div>
+    </a>
+</div>
+    
+    <!-- Второй ряд -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon blue">
+                <i class="fas fa-eye"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-value">{{ stats.articles.views|default:"0" }}</div>
+                <div class="stat-label">Просмотры статей</div>
+            </div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon green">
+                <i class="fas fa-eye"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-value">{{ stats.products.views|default:"0" }}</div>
+                <div class="stat-label">Просмотры товаров</div>
+            </div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon yellow">
+                <i class="fas fa-ruble-sign"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-value">{{ monthly_revenue|floatformat:0|default:"0" }} ₽</div>
+                <div class="stat-label">Выручка последние 30 дней</div>
+            </div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon purple">
+                <i class="fas fa-calendar-week"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-value">{{ stats.articles.today|default:"0" }} / {{ stats.products.today|default:"0" }}</div>
+                <div class="stat-label">Сегодня (статьи/товары)</div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Графики -->
+    <div class="charts-section">
+        <div class="section-header">
+            <h2><i class="fas fa-chart-line"></i> Активность за 7 дней</h2>
+        </div>
+        <div class="charts-grid">
+            <div class="chart-card">
+                <canvas id="articlesChart" width="400" height="200"></canvas>
+            </div>
+            <div class="chart-card">
+                <canvas id="productsChart" width="400" height="200"></canvas>
+            </div>
+            <div class="chart-card">
+                <canvas id="ordersChart" width="400" height="200"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Две колонки -->
+    <div class="two-columns">
+        <!-- Левая колонка -->
+        <div class="column">
+            <div class="recent-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-newspaper"></i> Последние статьи</h2>
+                    <a href="{% url 'custom_admin:article_create' %}" class="btn-sm btn-primary">
+                        <i class="fas fa-plus"></i> Создать
+                    </a>
+                </div>
+                <div class="recent-list">
+                    {% for article in recent_articles %}
+                    <div class="recent-item">
+                        <div class="recent-info">
+                            <strong>{{ article.title|truncatechars:50 }}</strong>
+                            <span class="meta">
+                                <i class="far fa-calendar-alt"></i> {{ article.created_at|date:"d.m.Y H:i" }}
+                                <i class="fas fa-eye"></i> {{ article.views }}
+                            </span>
+                        </div>
+                        <div class="recent-actions">
+                            <span class="status-badge {% if article.status == 'published' %}success{% else %}warning{% endif %}">
+                                {{ article.get_status_display }}
+                            </span>
+                            <a href="{% url 'custom_admin:article_edit' article.pk %}" class="action-btn">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="empty-state">Нет статей</div>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <div class="recent-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-shopping-cart"></i> Последние заказы</h2>
+                </div>
+                <div class="recent-list">
+                    {% for order in recent_orders %}
+                    <div class="recent-item">
+                        <div class="recent-info">
+                            <strong>Заказ #{{ order.id }} - {{ order.product.name|truncatechars:30 }}</strong>
+                            <span class="meta">
+                                {{ order.customer_name }} | {{ order.created_at|date:"d.m.Y H:i" }}
+                            </span>
+                        </div>
+                        <div class="recent-actions">
+                            <span class="status-badge 
+                                {% if order.status == 'new' %}warning
+                                {% elif order.status == 'completed' %}success
+                                {% elif order.status == 'cancelled' %}danger
+                                {% else %}info{% endif %}">
+                                {{ order.get_status_display }}
+                            </span>
+                            <a href="{% url 'custom_admin:order_detail' order.pk %}" class="action-btn">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="empty-state">Нет заказов</div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Правая колонка -->
+        <div class="column">
+            <div class="recent-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-box"></i> Последние товары</h2>
+                    <a href="{% url 'custom_admin:product_create' %}" class="btn-sm btn-primary">
+                        <i class="fas fa-plus"></i> Создать
+                    </a>
+                </div>
+                <div class="recent-list">
+                    {% for product in recent_products %}
+                    <div class="recent-item">
+                        <div class="recent-info">
+                            <strong>{{ product.name|truncatechars:50 }}</strong>
+                            <span class="meta">
+                                {{ product.price }} ₽ | Остаток: {{ product.stock }} шт.
+                            </span>
+                        </div>
+                        <div class="recent-actions">
+                            <span class="status-badge {% if product.is_active %}success{% else %}danger{% endif %}">
+                                {% if product.is_active %}Активен{% else %}Неактивен{% endif %}
+                            </span>
+                            <a href="{% url 'custom_admin:product_edit' product.pk %}" class="action-btn">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="empty-state">Нет товаров</div>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <div class="recent-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-envelope"></i> Последние сообщения</h2>
+                </div>
+                <div class="recent-list">
+                    {% for msg in recent_messages %}
+                    <div class="recent-item">
+                        <div class="recent-info">
+                            <strong>{{ msg.name }} - {{ msg.get_full_subject|truncatechars:30 }}</strong>
+                            <span class="meta">{{ msg.created_at|date:"d.m.Y H:i" }}</span>
+                        </div>
+                        <div class="recent-actions">
+                            <span class="status-badge 
+                                {% if msg.status == 'new' %}warning
+                                {% elif msg.status == 'answered' %}success
+                                {% else %}info{% endif %}">
+                                {{ msg.get_status_display }}
+                            </span>
+                            <a href="{% url 'custom_admin:message_detail' msg.pk %}" class="action-btn">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="empty-state">Нет сообщений</div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Топ популярного -->
+<div class="two-columns">
+    <div class="column">
+        <div class="recent-section">
+            <div class="section-header">
+                <h2><i class="fas fa-fire"></i> Топ 5 популярных статей</h2>
+            </div>
+            <div class="recent-list">
+                {% for article in popular_articles %}
+                <div class="recent-item">
+                    <div class="recent-info">
+                        <strong>{{ article.title|truncatechars:50 }}</strong>
+                        <span class="meta"><i class="fas fa-eye"></i> {{ article.views }} просмотров</span>
+                    </div>
+                    <div class="recent-actions">
+                        <a href="{% url 'article_detail' article.slug %}" target="_blank" class="action-btn view" title="Перейти к статье">
+                            <i class="fas fa-external-link-alt"></i>
+                        </a>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="empty-state">Нет данных</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    <div class="column">
+        <div class="recent-section">
+            <div class="section-header">
+                <h2><i class="fas fa-fire"></i> Топ 5 популярных товаров</h2>
+            </div>
+            <div class="recent-list">
+                {% for product in popular_products %}
+                <div class="recent-item">
+                    <div class="recent-info">
+                        <strong>{{ product.name|truncatechars:50 }}</strong>
+                        <span class="meta"><i class="fas fa-eye"></i> {{ product.views }} просмотров</span>
+                    </div>
+                    <div class="recent-actions">
+                        <a href="{{ product.get_absolute_url }}" target="_blank" class="action-btn view" title="Перейти к товару">
+                            <i class="fas fa-external-link-alt"></i>
+                        </a>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="empty-state">Нет данных</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Стили для кнопок в блоке популярных товаров */
+.recent-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    background: var(--bg-secondary);
+    border-radius: 8px;
+    margin-bottom: 8px;
+}
+
+.recent-item .recent-info {
+    flex: 1;
+}
+
+.recent-item .recent-actions {
+    margin-left: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.recent-item .recent-actions .action-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    text-decoration: none;
+    color: var(--text-muted);
+    transition: all 0.2s;
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.recent-item .recent-actions .action-btn:hover {
+    background: rgba(13, 110, 253, 0.15);
+    color: #0d6efd;
+    transform: scale(1.05);
+}
+
+.recent-item .recent-actions .action-btn.view {
+    color: #0d6efd;
+}
+
+.recent-item .recent-actions .action-btn.view:hover {
+    background: rgba(13, 110, 253, 0.15);
+}
+
+/* Выравнивание иконки глаза и текста просмотров */
+.recent-item .meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.recent-item .meta i {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+}
+
+.recent-item .meta span {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+
+
+/* Ссылки-обертки для карточек статистики */
+.stat-card-link {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+    cursor: pointer;
+    transition: transform 0.2s ease;
+}
+
+.stat-card-link:hover {
+    transform: translateY(-2px);
+}
+
+.stat-card-link:hover .stat-card {
+    border-color: rgba(13, 110, 253, 0.3);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+.stat-card {
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+</style>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function() {
+    // Ждем загрузки страницы
+    function initCharts() {
+        // Проверяем что Chart доступен
+        if (typeof Chart === 'undefined') {
+            console.error('Chart.js не загружен');
+            return;
+        }
+        
+        // Получаем данные из контекста Django
+        let chartData = {{ chart_data|safe|default:'[]' }};
+        
+        // Если данные пустые или нет - создаем заглушку
+        if (!chartData || chartData.length === 0) {
+            chartData = [];
+            const today = new Date();
+            for (let i = 6; i >= 0; i--) {
+                const date = new Date(today);
+                date.setDate(today.getDate() - i);
+                chartData.push({
+                    date: date.getDate() + '.' + (date.getMonth() + 1),
+                    articles: 0,
+                    products: 0,
+                    orders: 0
+                });
+            }
+        }
+        
+        const labels = chartData.map(function(item) { return item.date; });
+        
+        // График статей
+        const articlesCanvas = document.getElementById('articlesChart');
+        if (articlesCanvas) {
+            new Chart(articlesCanvas, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Новые статьи',
+                        data: chartData.map(function(item) { return item.articles; }),
+                        borderColor: '#60a5fa',
+                        backgroundColor: 'rgba(96, 165, 250, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: { labels: { color: '#e5e7eb' } }
+                    }
+                }
+            });
+        }
+        
+        // График товаров
+        const productsCanvas = document.getElementById('productsChart');
+        if (productsCanvas) {
+            new Chart(productsCanvas, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Новые товары',
+                        data: chartData.map(function(item) { return item.products; }),
+                        borderColor: '#4ade80',
+                        backgroundColor: 'rgba(74, 222, 128, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: { labels: { color: '#e5e7eb' } }
+                    }
+                }
+            });
+        }
+        
+        // График заказов
+        const ordersCanvas = document.getElementById('ordersChart');
+        if (ordersCanvas) {
+            new Chart(ordersCanvas, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Новые заказы',
+                        data: chartData.map(function(item) { return item.orders; }),
+                        borderColor: '#fbbf24',
+                        backgroundColor: 'rgba(251, 191, 36, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: { labels: { color: '#e5e7eb' } }
+                    }
+                }
+            });
+        }
+    }
+    
+    // Запускаем когда DOM загружен
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initCharts);
+    } else {
+        initCharts();
+    }
+})();
+</script>
+{% endblock %}

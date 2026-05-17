@@ -1,0 +1,350 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/subcategory_catalog.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    
+    <!-- Боковая панель -->
+    <div class="col-lg-3">
+        <div class="sidebar-sticky-wrapper">
+            <!-- Блок с подкатегориями -->
+            {% if category.subcategories.all %}
+            <div class="card mb-4 filter-card">
+                <div class="card-header bg-primary text-white py-2">
+                    <h6 class="mb-0"><i class="bi bi-diagram-3"></i> Подкатегории</h6>
+                </div>
+                <div class="card-body p-2">
+                    <div class="subcategory-list">
+                        {% for subcat in category.subcategories.all %}
+                        <a href="{{ subcat.get_absolute_url }}" class="subcategory-item {% if subcat.id == subcategory.id %}active{% endif %}">
+                            {% if subcat.image %}
+                            <img src="{{ subcat.image.url }}" alt="{{ subcat.name }}" class="subcategory-image">
+                            {% else %}
+                            <img src="{% static 'images/no-image.jpg' %}" alt="Нет изображения" class="subcategory-image">
+                            {% endif %}
+                            <div class="subcategory-info">
+                                <div class="subcategory-name">{{ subcat.name }}</div>
+                                <div class="subcategory-count">{{ subcat.products.count }} материалов</div>
+                            </div>
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+            
+            <!-- Блок с фильтрами -->
+            <div class="card filter-card">
+                <div class="card-header bg-primary text-white py-2">
+                    <h6 class="mb-0"><i class="bi bi-funnel"></i> Фильтры и сортировка</h6>
+                </div>
+                <div class="card-body p-2">
+                    <form method="get" action="{% url 'product_subcategory' category.slug subcategory.slug %}" id="filter-form">
+                        <input type="hidden" name="page" value="1" id="page-input">
+                        <input type="hidden" name="scroll_to" value="" id="scroll-to-input">
+                        
+                        <!-- Аккордеон с фильтрами -->
+                        <div class="accordion" id="filterAccordion">
+                            <!-- Сортировка -->
+                            <div class="accordion-item filter-accordion">
+                                <div class="accordion-header filter-header">
+                                    <button class="accordion-button filter-toggle-btn collapsed" type="button">
+                                        <i class="bi bi-sort-down me-2"></i> Сортировка
+                                    </button>
+                                </div>
+                                <div class="accordion-collapse filter-content">
+                                    <div class="accordion-body py-2">
+                                        <div class="filter-options">
+                                            <label class="filter-radio {% if request.GET.sort == 'newest' %}active{% endif %}">
+                                                <input type="radio" name="sort" value="newest" 
+                                                       {% if request.GET.sort == 'newest' %}checked{% endif %}>
+                                                <span>Сначала новые</span>
+                                            </label>
+                                            <label class="filter-radio {% if request.GET.sort == 'oldest' %}active{% endif %}">
+                                                <input type="radio" name="sort" value="oldest"
+                                                       {% if request.GET.sort == 'oldest' %}checked{% endif %}>
+                                                <span>Сначала старые</span>
+                                            </label>
+                                            <label class="filter-radio {% if request.GET.sort == 'popular' %}active{% endif %}">
+                                                <input type="radio" name="sort" value="popular"
+                                                       {% if request.GET.sort == 'popular' %}checked{% endif %}>
+                                                <span>По популярности</span>
+                                            </label>
+                                            <label class="filter-radio {% if request.GET.sort == 'price_asc' %}active{% endif %}">
+                                                <input type="radio" name="sort" value="price_asc"
+                                                       {% if request.GET.sort == 'price_asc' %}checked{% endif %}>
+                                                <span>По цене (возрастание)</span>
+                                            </label>
+                                            <label class="filter-radio {% if request.GET.sort == 'price_desc' %}active{% endif %}">
+                                                <input type="radio" name="sort" value="price_desc"
+                                                       {% if request.GET.sort == 'price_desc' %}checked{% endif %}>
+                                                <span>По цене (убывание)</span>
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Фильтр по цене -->
+                            <div class="accordion-item filter-accordion">
+                                <div class="accordion-header filter-header">
+                                    <button class="accordion-button filter-toggle-btn collapsed" type="button">
+                                        <i class="bi bi-calculator me-2"></i> Цена
+                                    </button>
+                                </div>
+                                <div class="accordion-collapse filter-content">
+                                    <div class="accordion-body py-2">
+                                        <div class="row g-2 mb-2">
+                                            <div class="col">
+                                                <input type="number" class="form-control form-control-sm" 
+                                                       name="price_min" placeholder="От" 
+                                                       value="{{ request.GET.price_min|default:'' }}">
+                                            </div>
+                                            <div class="col">
+                                                <input type="number" class="form-control form-control-sm" 
+                                                       name="price_max" placeholder="До" 
+                                                       value="{{ request.GET.price_max|default:'' }}">
+                                            </div>
+                                        </div>
+                                        <small class="text-muted">Укажите диапазон цен в рублях</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Кнопки фильтрации -->
+                        <div class="filter-buttons">
+                            <button type="submit" class="btn btn-primary btn-sm" id="apply-filters-btn">
+                                <i class="bi bi-filter-circle"></i> Применить
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary btn-sm" id="reset-filters-btn">
+                                <i class="bi bi-x-circle"></i> Сбросить
+                            </button>
+                        </div>
+                        
+                        <!-- Отображение активных фильтров -->
+                        {% if has_active_filters %}
+                        <div class="active-filters-container">
+                            <small class="text-muted d-block mb-2"><i class="bi bi-funnel-fill"></i> Активные фильтры:</small>
+                            
+                            {% if request.GET.sort %}
+                            <div class="filter-category-group">
+                                <div class="filter-category-title">
+                                    <i class="bi bi-sort-down"></i> Сортировка
+                                </div>
+                                <div class="filter-category-values">
+                                    <span class="filter-value-badge">
+                                        {% if request.GET.sort == 'newest' %}
+                                        Сначала новые
+                                        {% elif request.GET.sort == 'oldest' %}
+                                        Сначала старые
+                                        {% elif request.GET.sort == 'popular' %}
+                                        По популярности
+                                        {% elif request.GET.sort == 'price_asc' %}
+                                        По цене (возрастание)
+                                        {% elif request.GET.sort == 'price_desc' %}
+                                        По цене (убывание)
+                                        {% endif %}
+                                        <span class="remove-filter" data-filter="sort" data-value="">×</span>
+                                    </span>
+                                </div>
+                            </div>
+                            {% endif %}
+                            
+                            {% if request.GET.price_min or request.GET.price_max %}
+                            <div class="filter-category-group">
+                                <div class="filter-category-title">
+                                    <i class="bi bi-currency-ruble"></i> Цена
+                                </div>
+                                <div class="filter-category-values">
+                                    <span class="filter-value-badge">
+                                        {% if request.GET.price_min and request.GET.price_max %}
+                                        {{ request.GET.price_min }} - {{ request.GET.price_max }} ₽
+                                        {% elif request.GET.price_min %}
+                                        От {{ request.GET.price_min }} ₽
+                                        {% elif request.GET.price_max %}
+                                        До {{ request.GET.price_max }} ₽
+                                        {% endif %}
+                                        <span class="remove-filter" data-filter="price">×</span>
+                                    </span>
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-9">
+        <!-- Заголовок подкатегории -->
+        <div class="card subcategory-header-card">
+            <div class="card-body">
+                <div class="subcategory-header-content">
+                    <div class="subcategory-header-left">
+                        <div class="parent-category-info mb-2">
+                            <span class="category-label">Категория:</span>
+                            <a href="{% url 'product_category' category.slug %}" class="category-name">
+                                <i class="bi bi-folder-fill"></i> {{ category.name }}
+                            </a>
+                        </div>
+                        <h1 class="subcategory-title">{{ subcategory.name }}</h1>
+                        {% if subcategory.description %}
+                        <p class="subcategory-description-text">{{ subcategory.description }}</p>
+                        {% endif %}
+                    </div>
+                    <div class="subcategory-header-right">
+                        <img src="{% if subcategory.image %}{{ subcategory.image.url }}{% else %}{% static 'images/no-image.jpg' %}{% endif %}" alt="{{ subcategory.name }}">
+                    </div>
+                </div>
+                <div class="subcategory-stats">
+                    <span class="badge-count">
+                        <i class="bi bi-box"></i> Товаров: {{ page_obj.paginator.count }}
+                    </span>
+                    <div>
+                        <a href="{% url 'product_category' category.slug %}" class="btn btn-outline-primary btn-back-category">
+                            <i class="bi bi-arrow-left"></i> Назад к категории
+                        </a>
+                        <a href="{% url 'catalog_home' %}" class="btn btn-outline-secondary btn-all-catalog ms-2">
+                            <i class="bi bi-grid"></i> Весь каталог
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Сообщение о примененных фильтрах -->
+        {% if has_active_filters %}
+        <p class="text-muted mb-3">
+            <i class="bi bi-info-circle"></i> Применены фильтры. Показаны отфильтрованные товары.
+        </p>
+        {% endif %}
+        
+        <!-- Товары -->
+        {% if page_obj %}
+        <div class="products-row">
+            {% for product in page_obj %}
+            <div class="product-col">
+                <div class="card h-100 d-flex flex-column">
+                    <div class="card-image-container position-relative">
+                        <img src="{{ product.get_main_image_url }}" class="card-img-top h-100 w-100" alt="{{ product.name }}" 
+                             style="object-fit: cover;">
+                        
+                        {% if product.id in new_product_ids %}
+                        <span class="badge badge-new-prod" style="position: absolute; top: 10px; left: 10px; background-color: #28a745; color: white; padding: 5px 10px;">
+                            Новинка
+                        </span>
+                        {% endif %}
+                        
+                        {% if product.id in popular_product_ids %}
+                        <span class="badge bg-danger position-absolute top-0 end-0 m-2">
+                            <i class="bi bi-fire"></i>
+                        </span>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="card-body d-flex flex-column p-3 pb-1">
+                        <h6 class="card-title" style="height: 40px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">
+                            {{ product.name|truncatechars:40 }}
+                        </h6>
+                        
+                        <p class="card-text small mb-2 flex-grow-1" style="height: 40px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">
+                            {{ product.short_description|truncatechars:60 }}
+                        </p>
+                        
+                        <div class="news-meta-divider">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div class="price-container">
+                                    <div class="price-value fw-bold text-primary fs-4">
+                                        {{ product.price|floatformat:"0" }} ₽
+                                    </div>
+                                </div>
+                                <div class="views-container">
+                                    <div class="text-muted small {% if product.id in popular_product_ids %}popular-product-views{% endif %}">
+                                        <i class="bi bi-eye me-1"></i>{{ product.views }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card-footer bg-transparent p-0" style="margin-top: 0;">
+                        <a href="{{ product.get_absolute_url }}" class="btn btn-outline-primary w-100 rounded-0 py-2">
+                            <i class="bi bi-info-circle"></i> Подробнее
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <!-- Пагинация -->
+        {% if page_obj.has_other_pages %}
+        <nav aria-label="Навигация по страницам" class="mt-4">
+            <ul class="pagination justify-content-center">
+                {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}" aria-label="Предыдущая">
+                        <span aria-hidden="true">&laquo;</span>
+                    </a>
+                </li>
+                {% else %}
+                <li class="page-item disabled">
+                    <span class="page-link">&laquo;</span>
+                </li>
+                {% endif %}
+                
+                {% for num in page_obj.paginator.page_range %}
+                    {% if page_obj.number == num %}
+                    <li class="page-item active">
+                        <span class="page-link">{{ num }}</span>
+                    </li>
+                    {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ num }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">{{ num }}</a>
+                    </li>
+                    {% endif %}
+                {% endfor %}
+                
+                {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.next_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}" aria-label="Следующая">
+                        <span aria-hidden="true">&raquo;</span>
+                    </a>
+                </li>
+                {% else %}
+                <li class="page-item disabled">
+                    <span class="page-link">&raquo;</span>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+        
+        {% else %}
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle"></i> В этой подкатегории пока нет материалов.
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Передаем данные из Django в JavaScript
+    window.subcategoryData = {
+        hasActiveFilters: {{ has_active_filters|yesno:"true,false" }},
+        scrollToParam: '{{ request.GET.scroll_to|default:"" }}'
+    };
+</script>
+<script src="{% static 'js/subcategory_catalog.js' %}"></script>
+{% endblock %}

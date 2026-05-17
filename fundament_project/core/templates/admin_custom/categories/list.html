@@ -1,0 +1,113 @@
+{% extends "admin_custom/base.html" %}
+
+{% block page_title %}Категории статей{% endblock %}
+
+{% block content %}
+<div class="list-container">
+    <div class="list-header">
+        <div class="list-header-left">
+            <h2><i class="fas fa-tags"></i> Категории статей</h2>
+            <span class="total-count">Всего: {{ categories|length }}</span>
+        </div>
+        <div class="list-header-right">
+            <a href="{% url 'custom_admin:category_create' %}" class="btn-primary">
+                <i class="fas fa-plus"></i> Создать категорию
+            </a>
+        </div>
+    </div>
+    
+    <div class="filter-bar">
+        <form method="get" class="filter-form" style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+            <div class="filter-group" style="display: flex; align-items: center;">
+                <input type="text" name="search" placeholder="Поиск по названию..." value="{{ search }}">
+            </div>
+            <div class="filter-group" style="display: flex; align-items: center;">
+                <button type="submit"><i class="fas fa-search"></i> Поиск</button>
+            </div>
+            {% if search %}
+            <div class="filter-group" style="display: flex; align-items: center;">
+                <a href="{% url 'custom_admin:category_list' %}" class="btn-secondary">Сбросить</a>
+            </div>
+            {% endif %}
+        </form>
+    </div>
+    
+    <div class="table-container">
+        <table class="data-table" style="width: 100%; border-collapse: collapse;">
+            <thead>
+                <tr>
+                    <th style="width: 20%; padding: 12px 8px;">Название</th>
+                    <th style="width: 15%; padding: 12px 8px;">URL</th>
+                    <th style="width: 12%; padding: 12px 8px;">Статус</th>
+                    <th style="width: 8%; padding: 12px 8px;">Статей</th>
+                    <th style="width: 35%; padding: 12px 8px;">Описание</th>
+                    <th style="width: 10%; padding: 12px 8px; text-align: center;">Действия</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for cat in categories %}
+                <tr style="border-bottom: 1px solid #dee2e6;">
+                    <td style="padding: 8px; vertical-align: middle;">
+                        <strong>{{ cat.name }}</strong>
+                     </td>
+                    <td style="padding: 8px; vertical-align: middle;">
+                        <code>{{ cat.slug }}</code>
+                    </td>
+                    <td style="padding: 8px; vertical-align: middle;">
+                        {% if cat.is_active %}
+                        <span class="status-badge success">
+                            <i class="fas fa-check-circle"></i> Активна
+                        </span>
+                        {% else %}
+                        <span class="status-badge danger">
+                            <i class="fas fa-ban"></i> Неактивна
+                        </span>
+                        {% endif %}
+                    </td>
+                    <td style="padding: 8px; vertical-align: middle;">
+                        <span class="badge-count">{{ cat.article_set.count }}</span>
+                    </td>
+                    <td style="padding: 8px; vertical-align: middle;">
+                        {{ cat.description|truncatechars:80|default:"—" }}
+                    </td>
+                    <td style="padding: 8px; text-align: center; vertical-align: middle;">
+                        <div style="display: flex; align-items: center; justify-content: center; gap: 4px;">
+                            <a href="{% url 'custom_admin:category_edit' cat.pk %}" class="action-btn" title="Редактировать" style="display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 6px; text-decoration: none; background: transparent;">
+                                <i class="fas fa-edit" style="color: #495057;"></i>
+                            </a>
+                            <a href="{% url 'custom_admin:category_delete' cat.pk %}" class="action-btn text-danger" title="Удалить" style="display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 6px; text-decoration: none; background: transparent;">
+                                <i class="fas fa-trash" style="color: #dc3545;"></i>
+                            </a>
+                        </div>
+                    </td>
+                 </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="empty-state" style="text-align: center; padding: 40px;">
+                        <i class="fas fa-tags" style="font-size: 48px; opacity: 0.5;"></i>
+                        <p>Нет категорий</p>
+                        <a href="{% url 'custom_admin:category_create' %}" class="btn-primary">Создать первую категорию</a>
+                    </td>
+                 </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<style>
+.data-table td {
+    vertical-align: middle !important;
+}
+.filter-form {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+.filter-group {
+    display: flex;
+    align-items: center;
+}
+</style>
+{% endblock %}

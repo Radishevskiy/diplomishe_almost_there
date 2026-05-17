@@ -1,0 +1,116 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/about.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8">
+        <h1 class="mb-4">О проекте "Фундамент"</h1>
+        
+        <!-- Блок "Наша миссия" -->
+        <div class="card mb-4 mission-card">
+            <div class="card-body">
+                <h4 class="mb-3">
+                    <i class="bi bi-bullseye text-primary"></i> 
+                    Строим будущее вместе
+                </h4>
+                <div class="mission-text">
+                    <p><strong>«Фундамент»</strong> — это больше чем интернет-магазин стройматериалов. Мы создаём экосистему, где профессионалы и новички находят всё для строительства и ремонта.</p>
+                    <p>Наша цель — сделать процесс выбора материалов прозрачным, удобным и выгодным. Мы отбираем только проверенных поставщиков и лучшие товары.</p>
+                    <p>Мы верим, что качественное строительство начинается с правильного фундамента — как в прямом, так и в переносном смысле. Поэтому мы предоставляем только проверенную информацию и товары от надёжных производителей.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- ИИ-помощник -->
+        <div class="card mb-4">
+            <div class="ai-chat-header">
+                <h5>
+                    <div class="chat-header-icon">
+                        <img src="{% static 'images/обрезмен.png' %}" alt="AI Assistant" onerror="this.src='{% static 'images/no-image.jpg' %}'">
+                    </div>
+                    <span>ИИ-помощник "Фундамент"</span>
+                </h5>
+                <button class="clear-history-btn" id="clearHistoryBtn">
+                    <i class="bi bi-trash"></i> Очистить
+                </button>
+            </div>
+            <div class="ai-chat-container">
+                <div class="ai-chat-messages" id="chatMessages"></div>
+                
+                <div class="ai-suggestions">
+                    <span class="ai-suggestion-btn" data-query="Какой кирпич лучше для стен?">🧱 Кирпич для стен</span>
+                    <span class="ai-suggestion-btn" data-query="Сколько стоит пескобетон М300?">💰 Пескобетон М300</span>
+                    <span class="ai-suggestion-btn" data-query="Чем утеплить дом?">🏠 Утепление дома</span>
+                    <span class="ai-suggestion-btn" data-query="Материалы для фундамента">🏗️ Фундамент</span>
+                    <span class="ai-suggestion-btn" data-query="Что лучше: газоблок или пеноблок?">🧱 Газоблок или пеноблок</span>
+                    <span class="ai-suggestion-btn" data-query="Сколько стоит куб бетона?">💰 Куб бетона</span>
+                    <span class="ai-suggestion-btn" data-query="Как выбрать утеплитель для крыши?">🏠 Утеплитель для крыши</span>
+                    <span class="ai-suggestion-btn" data-query="Какая доска нужна для пола?">🪵 Доска для пола</span>
+                    <span class="ai-suggestion-btn" data-query="Сколько сохнет стяжка?">⏱️ Стяжка пола</span>
+                    <span class="ai-suggestion-btn" data-query="Чем отмыть монтажную пену?">🧴 Монтажная пена</span>
+                </div>
+                
+                <div class="ai-chat-input">
+                    <input type="text" id="chatInput" placeholder="Задайте вопрос о строительстве..." autocomplete="off">
+                    <button id="sendBtn"><i class="bi bi-send"></i> Отправить</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="sidebar-sticky-wrapper">
+            <!-- Блок "Основные сведения" -->
+            <div class="card mb-4 info-card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="bi bi-info-circle"></i> Основные сведения</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>🏢 Название:</strong> "Фундамент"</p>
+                    <p><strong>📧 Контакты:</strong> BestFundament@gmail.com</p>
+                    <p><strong>📅 Дата запуска:</strong> 2026 год</p>
+                    <p><strong>🚚 Доставка:</strong> 1-3 дня</p>
+                    <p><strong>🏆 Сертификация:</strong> Все товары имеют сертификаты качества</p>
+                    <p><strong>🔧 Техподдержка:</strong> Собственный отдел контроля качества</p>
+                </div>
+            </div>
+            
+            <!-- Блок "Наши преимущества" -->
+            <div class="card mb-4 advantages-card">
+                <div class="card-body">
+                    <h4 class="mb-3">
+                        <i class="bi bi-trophy-fill"></i>
+                        Почему выбирают нас
+                    </h4>
+                    <ul class="advantages-list">
+                        <li><i class="bi bi-box-seam"></i> Большое количество товаров в каталоге</li>
+                        <li><i class="bi bi-truck"></i> Гибкая система доставки</li>
+                        <li><i class="bi bi-gem"></i> Скидки для постоянных клиентов</li>
+                        <li><i class="bi bi-people"></i> Штат профессиональных консультантов</li>
+                        <li><i class="bi bi-shield-check"></i> Гарантия качества на все товары</li>
+                        <li><i class="bi bi-graph-up"></i> Постоянное развитие и улучшение сервиса</li>
+                        <li><i class="bi bi-chat-dots"></i> Круглосуточная поддержка клиентов</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Передаем данные для ИИ-помощника
+    window.chatConfig = {
+        chatUrl: "{% url 'ai_chat' %}",
+        clearUrl: "{% url 'clear_chat_history' %}"
+    };
+</script>
+<script src="{% static 'js/about.js' %}"></script>
+{% endblock %}

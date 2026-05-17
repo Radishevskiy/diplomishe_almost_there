@@ -1,0 +1,811 @@
+    /* ========== НЕБОЛЬШОЕ РАСШИРЕНИЕ КОНТЕЙНЕРА ========== */
+    main.container {
+        max-width: 1500px !important;
+        width: 100% !important;
+        margin: 0 auto !important;
+        padding-left: 15px !important;
+        padding-right: 15px !important;
+    }
+    
+    /* Едва заметное увеличение колонок */
+    .col-lg-8 {
+        flex: 0 0 68% !important;
+        max-width: 68% !important;
+    }
+    
+    .col-lg-4 {
+        flex: 0 0 32% !important;
+        max-width: 32% !important;
+    }
+    
+    /* Небольшое увеличение внутренних отступов карточки */
+    .article-card-content {
+        padding: 1.8rem !important;
+    }
+    
+    /* Изображение чуть выше */
+    .article-image-container {
+        height: 480px !important;
+    }
+    
+    /* Фиксируем ширину карточек рекомендаций (4 в ряд) */
+    .recommended-news-card {
+        min-height: 360px;
+    }
+    
+    .recommended-image-container {
+        height: 160px !important;
+    }
+    
+    /* Возвращаем 4 колонки на больших экранах */
+    @media (min-width: 1200px) {
+        .row.g-4 .col-md-3 {
+            flex: 0 0 25% !important;
+            max-width: 25% !important;
+        }
+    }
+
+    /* Стили для тегов (без изменений) */
+    .tags-container {
+        display: flex;
+        flex-wrap: nowrap;
+        align-items: center;
+        flex-grow: 1;
+        gap: 10px;
+        overflow-x: hidden;
+        overflow-y: hidden;
+        padding: 8px 4px;
+        -webkit-overflow-scrolling: touch;
+        cursor: grab;
+        user-select: none;
+    }
+    
+    .tags-container::-webkit-scrollbar {
+        display: none;
+    }
+    
+    .tags-container {
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+    }
+    
+    .tags-container.dragging {
+        cursor: grabbing;
+        scroll-behavior: auto !important;
+    }
+    
+    .tag-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: rgba(13, 110, 253, 0.08);
+        color: #0d6efd;
+        padding: 8px 15px;
+        border-radius: 20px;
+        font-size: 0.95rem;
+        border: 1px solid rgba(13, 110, 253, 0.15);
+        transition: all 0.2s ease;
+        cursor: default;
+        flex-shrink: 0;
+        white-space: nowrap;
+        pointer-events: none;
+    }
+    
+    .tag-badge:hover {
+        background: rgba(13, 110, 253, 0.12);
+        border-color: rgba(13, 110, 253, 0.25);
+    }
+    
+    .tag-badge i {
+        font-size: 0.85rem;
+    }
+    
+    /* Стили для боковых блоков (без изменений) */
+    .sidebar-news-item {
+        padding: 1rem;
+        border-bottom: 1px solid #dee2e6;
+        transition: all 0.2s ease;
+        display: block;
+        text-decoration: none !important;
+    }
+    
+    .sidebar-news-item:last-child {
+        border-bottom: none;
+    }
+    
+    .sidebar-news-item:hover {
+        background-color: rgba(13, 110, 253, 0.08);
+        transform: translateX(3px);
+        text-decoration: none !important;
+    }
+    
+    .sidebar-news-title {
+        font-weight: 500;
+        color: #212529;
+        font-size: 0.95rem;
+        line-height: 1.4;
+        margin-bottom: 0.5rem;
+        text-decoration: none !important;
+        transition: color 0.2s ease;
+    }
+    
+    .sidebar-news-item:hover .sidebar-news-title {
+        color: #0d6efd;
+    }
+    
+    .sidebar-news-date {
+        font-size: 0.85rem;
+        color: #6c757d;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        transition: color 0.2s ease;
+    }
+    
+    .sidebar-news-item:hover .sidebar-news-date {
+        color: #0b5ed7;
+    }
+    
+    /* Сообщение об отсутствии новостей */
+    .no-news-message {
+        padding: 1.5rem 1rem;
+        text-align: center;
+        color: #6c757d;
+    }
+    
+    .no-news-message i {
+        font-size: 1.8rem;
+        margin-bottom: 0.75rem;
+        color: #adb5bd;
+    }
+    
+    /* Telegram блок */
+    .telegram-block {
+        text-align: center;
+        padding: 1.25rem 1rem;
+    }
+    
+    .telegram-icon {
+        font-size: 2.2rem;
+        color: #0088cc;
+        margin-bottom: 0.75rem;
+        display: inline-block;
+    }
+    
+    .telegram-title {
+        color: #0088cc;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+        font-size: 1.1rem;
+    }
+    
+    .telegram-description {
+        color: #6c757d;
+        font-size: 0.85rem;
+        margin-bottom: 1.25rem;
+        line-height: 1.5;
+    }
+    
+    .btn-telegram {
+        background: #0088cc;
+        color: white;
+        border: none;
+        padding: 0.65rem 1.25rem;
+        border-radius: 8px;
+        font-weight: 500;
+        transition: all 0.2s ease;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        width: 100%;
+        font-size: 0.9rem;
+    }
+    
+    .btn-telegram:hover {
+        background: #0077b3;
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 136, 204, 0.2);
+        text-decoration: none;
+    }
+    
+    /* ОСНОВНАЯ КАРТОЧКА НОВОСТИ */
+    .article-main-card {
+        border: 1px solid rgba(0,0,0,.125);
+        border-radius: 0.375rem;
+        margin-bottom: 2rem;
+        background-color: #fff;
+    }
+    
+    /* УВЕЛИЧЕННЫЕ БЕЙДЖИ НА ИЗОБРАЖЕНИИ */
+    .article-image-container .badge {
+        position: absolute;
+        z-index: 10;
+        font-size: 1rem;
+        padding: 8px 15px;
+        box-shadow: 0 3px 8px rgba(0,0,0,0.3);
+    }
+    
+    /* Бейдж НОВИНКА слева (зеленый) */
+    .article-image-container .badge.badge-new {
+        top: 15px;
+        left: 15px;
+        background-color: #28a745 !important;
+        color: white !important;
+        padding: 10px 10px;
+        font-size: 1.1rem;
+    }
+    
+    /* Бейдж Популярное справа (красный) */
+    .article-image-container .badge.badge-fire {
+        top: 15px;
+        right: 15px;
+        background-color: #dc3545 !important;
+        color: white !important;
+        padding: 10px 10px;
+        font-size: 1.1rem;
+    }
+    
+    /* КАРТИНКА С СИНЕЙ ОБВОДКОЙ */
+    .article-image-container {
+        width: 100%;
+        height: 460px;
+        overflow: hidden;
+        border-radius: 8px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        position: relative;
+        border: 2px solid #0d6efd;
+    }
+    
+    .article-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+    }
+    
+    /* ПРАВАЯ КОЛОНКА */
+    .article-right-column {
+        height: 400px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+    
+    .article-right-column .card {
+        flex: 1;
+        margin-bottom: 0.5rem;
+    }
+    
+    .article-right-column .card:last-child {
+        margin-bottom: 0;
+    }
+    
+    @media (max-width: 992px) {
+        .article-image-container {
+            height: 350px;
+        }
+        
+        .article-right-column {
+            height: auto;
+            flex-direction: row;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        
+        .article-right-column .card {
+            flex: 1 1 calc(50% - 0.5rem);
+            margin-bottom: 0;
+        }
+    }
+    
+    @media (max-width: 768px) {
+        .article-image-container {
+            height: 300px;
+        }
+        
+        .article-right-column .card {
+            flex: 1 1 100%;
+        }
+    }
+    
+    .article-card-content {
+        padding: 1.5rem;
+    }
+    
+    .article-header {
+        margin-bottom: 1.5rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid #dee2e6;
+        position: relative;
+    }
+    
+    .article-title {
+        color: #212529;
+        margin-bottom: 0.75rem;
+        padding-right: 120px;
+        font-weight: 600;
+        line-height: 1.3;
+    }
+    
+    .article-meta-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 1.5rem;
+    }
+    
+    .meta-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: #6c757d;
+        font-size: 1rem;
+    }
+    
+    .meta-item i {
+        color: #6c757d;
+        font-size: 1.1rem;
+    }
+    
+    .category-badge {
+        background: #e9ecef;
+        color: #495057;
+        padding: 0.3rem 0.7rem;
+        border-radius: 4px;
+        font-size: 0.95rem;
+        text-decoration: none;
+    }
+    
+    .views-count {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        font-weight: 600;
+        font-size: 1rem;
+    }
+    
+    .date-new {
+        color: #28a745 !important;
+        font-weight: 700 !important;
+    }
+    
+    .date-new i.bi-calendar {
+        color: #28a745 !important;
+    }
+    
+    .views-count.popular-article {
+        color: #dc3545 !important;
+    }
+    
+    .views-count.popular-article .bi-eye {
+        color: #dc3545;
+    }
+    
+    .article-back-btn {
+        position: absolute;
+        top: 0;
+        right: 0;
+        white-space: nowrap;
+        padding: 0.6rem 1.5rem;
+        font-size: 1rem;
+        font-weight: 500;
+    }
+    
+    .article-title {
+        padding-right: 130px;
+    }
+    
+    /* Краткое описание */
+    .short-description-wrapper {
+        width: 100%;
+    }
+    
+    .short-description-block {
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        border-left: 4px solid #0d6efd;
+        padding: 1.5rem;
+        border-radius: 0 8px 8px 0;
+        width: 100%;
+    }
+    
+    .short-description-text {
+        font-size: 1.1rem;
+        line-height: 1.7;
+        color: #495057;
+        margin-bottom: 0;
+    }
+    
+    .article-main-content {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 1.5rem;
+        margin-bottom: 1.5rem;
+        align-items: start;
+    }
+    
+    .article-left-column {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+    }
+    
+    .article-right-column {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+    }
+    
+    .article-descriptions {
+        grid-column: 1 / -1;
+        width: 100%;
+        margin-top: 1.5rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid #dee2e6;
+    }
+    
+    .full-description {
+        font-size: 1.05rem;
+        line-height: 1.8;
+        color: #333;
+        width: 100%;
+    }
+    
+    .full-description h2 {
+        color: #0d6efd;
+        border-bottom: 1px solid #dee2e6;
+        padding-bottom: 10px;
+        margin-top: 2rem;
+        margin-bottom: 1.5rem;
+    }
+    
+    .full-description h3 {
+        color: #495057;
+        margin-top: 1.5rem;
+        margin-bottom: 1rem;
+    }
+    
+    .full-description blockquote {
+        border-left: 3px solid #0d6efd;
+        padding-left: 1.5rem;
+        margin: 1.5rem 0;
+        font-style: italic;
+        color: #6c757d;
+        background: #f8f9fa;
+        padding: 1rem 1.5rem;
+        border-radius: 0 8px 8px 0;
+    }
+    
+    .full-description img {
+        max-width: 100%;
+        height: auto;
+        border-radius: 8px;
+        margin: 1rem 0;
+    }
+    
+    .full-description ul, 
+    .full-description ol {
+        padding-left: 2rem;
+        margin: 1rem 0;
+    }
+    
+    .full-description li {
+        margin-bottom: 0.5rem;
+    }
+    
+    .article-tags-section {
+        grid-column: 1 / -1;
+        width: 100%;
+        margin-top: 1.5rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid #dee2e6;
+    }
+    
+    .tags-actions-container-fixed {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+        padding: 0;
+        margin: 0;
+        min-height: auto;
+    }
+    
+    .tags-container-fixed {
+        display: flex;
+        align-items: center;
+        flex-grow: 1;
+        gap: 10px;
+        overflow-x: hidden;
+        overflow-y: hidden;
+        padding: 8px 4px;
+        cursor: grab;
+        flex-wrap: nowrap;
+        user-select: none;
+        scroll-behavior: smooth;
+    }
+    
+    .tags-container-fixed::-webkit-scrollbar {
+        display: none;
+    }
+    
+    .tags-container-fixed {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+    }
+    
+    .tags-container-fixed.dragging {
+        cursor: grabbing;
+        scroll-behavior: auto !important;
+    }
+    
+    .tags-actions-fixed {
+        display: flex;
+        gap: 10px;
+        flex-shrink: 0;
+        padding: 0;
+        margin: 0;
+    }
+    
+    .tags-actions-fixed .btn {
+        padding: 7px 14px;
+        font-size: 0.87rem;
+    }
+    
+    /* ========== КАРТОЧКИ "ВАМ ТАКЖЕ МОЖЕТ ПОНРАВИТЬСЯ" ========== */
+    .recommended-news-card {
+        position: relative;
+        border: 1px solid #dee2e6;
+        background: white;
+        border-radius: 0.375rem;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+    }
+
+    /* Оставляем анимацию только при наведении на карточку */
+    .recommended-news-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+    }
+
+    /* Обводка появляется при наведении */
+    .recommended-news-card::before {
+        content: '';
+        position: absolute;
+        top: -2px;
+        left: -2px;
+        right: -2px;
+        bottom: -2px;
+        border: 3px solid #0d6efd;
+        border-radius: 0.375rem;
+        pointer-events: none;
+        z-index: 2;
+        opacity: 0;
+        transition: opacity 0.2s ease-in-out;
+    }
+
+    .recommended-news-card:hover::before {
+        opacity: 1;
+    }
+
+    /* ФОТО */
+    .recommended-image-container {
+        height: 160px;
+        overflow: hidden;
+        position: relative;
+        border-radius: 0.375rem 0.375rem 0 0;
+    }
+
+    .recommended-image-container img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    /* Градиент под фото - плавное появление при наведении */
+    .recommended-image-container::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 0;
+        background: linear-gradient(to top, rgba(13, 110, 253, 0.2), transparent);
+        transition: height 0.3s ease;
+        pointer-events: none;
+    }
+
+    .recommended-news-card:hover .recommended-image-container::after {
+        height: 30%;
+    }
+
+    /* Разделительная линия */
+    .recommended-news-card hr {
+        border-top: 1px solid #dee2e6 !important;
+        opacity: 1 !important;
+        transition: border-color 0.2s ease !important;
+    }
+
+    .recommended-news-card:hover hr {
+        border-top-color: #0d6efd !important;
+    }
+
+    /* Кнопка */
+    .recommended-news-card .card-footer .btn {
+        border-radius: 0 !important;
+    }
+
+    /* TELEGRAM БЛОК - ОБВОДКА ПРИ НАВЕДЕНИИ */
+    .card:has(.telegram-block) {
+        transition: all 0.2s ease;
+        border: 1px solid #dee2e6;
+        border-radius: 0.375rem;
+    }
+
+    .card:has(.telegram-block):hover {
+        box-shadow: 0 0 0 3px #0d6efd;
+    }
+
+    .popular-views {
+        color: #dc3545 !important;
+        font-weight: 600;
+    }
+
+    /* ========== ФИКС ШАПКИ ========== */
+    .navbar {
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        z-index: 1030 !important;
+        width: 100% !important;
+    }
+    
+    .navbar .container {
+        display: flex !important;
+        justify-content: space-between !important;
+        align-items: center !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        padding-left: 15px !important;
+        padding-right: 15px !important;
+    }
+    
+    .navbar-brand {
+        padding-left: 15px !important;
+        flex-shrink: 0 !important;
+        margin-right: 2rem !important;
+    }
+    
+    .navbar-collapse {
+        flex-grow: 1 !important;
+        display: flex !important;
+        justify-content: center !important;
+    }
+    
+    .navbar-nav {
+        padding-right: 30px !important;
+        display: flex !important;
+        flex-direction: row !important;
+        gap: 0.5rem !important;
+    }
+    
+    .navbar .d-flex {
+        flex-shrink: 0 !important;
+        display: flex !important;
+        align-items: center !important;
+        margin-left: 1rem !important;
+        transform: translateX(-15px) !important;
+    }
+    
+    .navbar .d-flex form {
+        margin-right: 1px !important;
+        margin-bottom: 0 !important;
+    }
+    
+    .navbar .d-flex form .form-control {
+        margin-right: 0.5rem !important;
+    }
+    
+    .navbar .d-flex a {
+        margin-left: 0 !important;
+    }
+
+    /* ========== АДАПТИВНОСТЬ ========== */
+    @media (max-width: 1200px) {
+        .col-lg-8, .col-lg-4 {
+            flex: 0 0 100% !important;
+            max-width: 100% !important;
+        }
+        
+        .article-image-container {
+            height: 400px !important;
+        }
+    }
+    
+    @media (max-width: 992px) {
+        .article-main-content {
+            grid-template-columns: 1fr;
+        }
+        
+        .article-left-column,
+        .article-right-column {
+            width: 100%;
+        }
+        
+        .article-descriptions,
+        .article-tags-section {
+            grid-column: 1;
+        }
+        
+        .tags-actions-container-fixed {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 12px;
+        }
+        
+        .tags-container-fixed {
+            width: 100%;
+            margin-bottom: 8px;
+        }
+        
+        .article-image {
+            max-height: 400px;
+        }
+        
+        .article-image-container {
+            height: 350px !important;
+        }
+    }
+    
+    @media (max-width: 768px) {
+        .sidebar-news-item:hover {
+            transform: translateX(2px);
+        }
+        
+        .tags-actions-fixed {
+            flex-direction: column;
+            width: 100%;
+        }
+        
+        .tags-actions-fixed .btn {
+            width: 100%;
+            padding: 8px 16px;
+        }
+        
+        .article-card-content {
+            padding: 1rem;
+        }
+        
+        .article-meta-row {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 0.75rem;
+        }
+        
+        .article-title {
+            padding-right: 0;
+            margin-bottom: 1rem;
+        }
+        
+        .article-back-btn {
+            position: static;
+            display: inline-block;
+            margin-bottom: 1rem;
+        }
+        
+        .article-header {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .article-image-container {
+            height: 250px !important;
+        }
+        
+        .recommended-image-container {
+            height: 140px !important;
+        }
+    }

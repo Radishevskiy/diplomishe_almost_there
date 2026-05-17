@@ -1,0 +1,129 @@
+{% extends "admin_custom/base.html" %}
+
+{% block page_title %}Заказы{% endblock %}
+
+{% block content %}
+<div class="list-container">
+    <div class="list-header">
+        <div class="list-header-left">
+            <h2><i class="fas fa-shopping-cart"></i> Заказы</h2>
+            <span class="total-count">Всего: {{ page_obj.paginator.count }}</span>
+        </div>
+    </div>
+    
+    <div class="filter-bar">
+        <form method="get" class="filter-form" style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+            <div class="filter-group" style="display: flex; align-items: center;">
+                <input type="text" name="search" placeholder="Имя, телефон, товар..." value="{{ search }}">
+            </div>
+            <div class="filter-group" style="display: flex; align-items: center;">
+                <select name="status">
+                    <option value="">Все статусы</option>
+                    <option value="new" {% if status_filter == 'new' %}selected{% endif %}>🆕 Новый</option>
+                    <option value="processing" {% if status_filter == 'processing' %}selected{% endif %}>🔄 В обработке</option>
+                    <option value="completed" {% if status_filter == 'completed' %}selected{% endif %}>✅ Обработан</option>
+                    <option value="cancelled" {% if status_filter == 'cancelled' %}selected{% endif %}>❌ Отменен</option>
+                </select>
+            </div>
+            <div class="filter-group" style="display: flex; align-items: center;">
+                <button type="submit"><i class="fas fa-search"></i> Поиск</button>
+            </div>
+            {% if search or status_filter %}
+            <div class="filter-group" style="display: flex; align-items: center;">
+                <a href="{% url 'custom_admin:order_list' %}" class="btn-secondary">Сбросить</a>
+            </div>
+            {% endif %}
+        </form>
+    </div>
+    
+    <div class="table-container">
+        <table class="data-table" style="width: 100%; border-collapse: collapse;">
+            <thead>
+                <tr style="background: #f8f9fa; border-bottom: 1px solid #dee2e6;">
+                    <th style="padding: 12px 8px; width: 60px;">ID</th>
+                    <th style="padding: 12px 8px;">Товар</th>
+                    <th style="padding: 12px 8px; width: 70px; text-align: center;">Кол-во</th>
+                    <th style="padding: 12px 8px;">Клиент</th>
+                    <th style="padding: 12px 8px; width: 100px;">Сумма</th>
+                    <th style="padding: 12px 8px; width: 120px;">Статус</th>
+                    <th style="padding: 12px 8px; width: 140px;">Дата</th>
+                    <th style="padding: 12px 8px; width: 60px; text-align: center;">Действия</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in page_obj %}
+                <tr style="border-bottom: 1px solid #dee2e6;">
+                    <td style="padding: 8px; vertical-align: middle;"><strong>#{{ order.id }}</strong></td>
+                    <td style="padding: 8px; vertical-align: middle;">{{ order.product.name|truncatechars:40 }}</td>
+                    <td style="padding: 8px; text-align: center; vertical-align: middle;">{{ order.quantity }} шт.</td>
+                    <td style="padding: 8px; vertical-align: middle;">
+                        {{ order.customer_name }}
+                        <div class="meta-info" style="font-size: 11px; color: #6c757d;">{{ order.customer_phone }}</div>
+                    </td>
+                    <td style="padding: 8px; vertical-align: middle;"><strong>{{ order.total_price_formatted }}</strong></td>
+                    <td style="padding: 8px; vertical-align: middle;">
+                        <span class="status-badge 
+                            {% if order.status == 'new' %}warning
+                            {% elif order.status == 'completed' %}success
+                            {% elif order.status == 'cancelled' %}danger
+                            {% else %}info{% endif %}">
+                            {{ order.get_status_display }}
+                        </span>
+                    </td>
+                    <td style="padding: 8px; white-space: nowrap; vertical-align: middle;">{{ order.created_at|date:"d.m.Y H:i" }}</td>
+<td style="padding: 8px; text-align: center; vertical-align: middle;">
+    <div style="display: flex; align-items: center; justify-content: center; gap: 4px;">
+        <a href="{% url 'custom_admin:order_detail' order.pk %}" class="action-btn view" title="Просмотреть" style="display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 6px; text-decoration: none; background: transparent;">
+            <i class="fas fa-eye" style="color: #0d6efd;"></i>
+        </a>
+        <a href="{% url 'custom_admin:order_delete' order.pk %}" class="action-btn text-danger" title="Удалить" style="display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 6px; text-decoration: none; background: transparent;">
+            <i class="fas fa-trash" style="color: #dc3545;"></i>
+        </a>
+    </div>
+</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8" class="empty-state" style="text-align: center; padding: 40px;">
+                        <i class="fas fa-shopping-cart"></i>
+                        <p>Нет заказов</p>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+    {% if page_obj.has_other_pages %}
+    <div class="pagination" style="display: flex; justify-content: center; gap: 10px; margin-top: 20px;">
+        {% if page_obj.has_previous %}
+        <a href="?page=1{% if search %}&search={{ search }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}" style="padding: 6px 12px; background: #e9ecef; border-radius: 6px; text-decoration: none;"><i class="fas fa-angle-double-left"></i></a>
+        <a href="?page={{ page_obj.previous_page_number }}{% if search %}&search={{ search }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}" style="padding: 6px 12px; background: #e9ecef; border-radius: 6px; text-decoration: none;"><i class="fas fa-angle-left"></i> Назад</a>
+        {% endif %}
+        
+        <span class="current" style="padding: 6px 12px; background: #0d6efd; color: white; border-radius: 6px;">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+        
+        {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}{% if search %}&search={{ search }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}" style="padding: 6px 12px; background: #e9ecef; border-radius: 6px; text-decoration: none;">Вперед <i class="fas fa-angle-right"></i></a>
+        <a href="?page={{ page_obj.paginator.num_pages }}{% if search %}&search={{ search }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}" style="padding: 6px 12px; background: #e9ecef; border-radius: 6px; text-decoration: none;"><i class="fas fa-angle-double-right"></i></a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+
+<style>
+.data-table td {
+    vertical-align: middle !important;
+}
+.filter-form {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+.filter-group {
+    display: flex;
+    align-items: center;
+}
+</style>
+{% endblock %}

@@ -1,0 +1,263 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block breadcrumbs %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'home' %}">Главная</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Поиск</li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/search.css' %}">
+{% endblock %}
+
+{% block content %}
+<h1 class="mb-4"><i class="bi bi-search text-primary"></i> Результаты поиска</h1>
+
+<!-- Форма поиска с кнопкой сброса -->
+<div class="card mb-4 search-card">
+    <div class="card-body">
+        <form action="{% url 'search' %}" method="get">
+            <div class="row g-2">
+                <div class="col-md-10">
+                    <input type="text" class="form-control form-control-lg" name="q" 
+                           value="{{ query }}" placeholder="Введите поисковый запрос...">
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary btn-lg w-100">
+                        <i class="bi bi-search"></i> Искать
+                    </button>
+                </div>
+            </div>
+            
+            {% if query %}
+            <div class="row mt-3">
+                <div class="col-12">
+                    <a href="{% url 'search' %}" class="btn btn-outline-secondary">
+                        <i class="bi bi-x-circle"></i> Сбросить поиск
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+        </form>
+        
+        {% if query %}
+        <p class="text-muted mt-3 mb-0">Найдено результатов: 
+            {{ results.products.count|add:results.articles.count }}</p>
+        {% endif %}
+    </div>
+</div>
+
+{% if query %}
+<div class="row">
+    <!-- Товары -->
+    {% if results.products %}
+    <div class="col-12">
+        <h3 class="mb-4">Материалы ({{ results.products.count }})</h3>
+        <div class="row">
+            {% for product in results.products %}
+            <div class="col-md-4 col-lg-3 mb-4">
+                <div class="product-card">
+                    <div class="card-image-container position-relative">
+                        <img src="{{ product.get_main_image_url }}" class="card-img-top" alt="{{ product.name }}">
+                        
+                        {% if product.id in new_product_ids %}
+                        <span class="badge badge-new-prod">Новинка</span>
+                        {% endif %}
+                        
+                        {% if product.id in popular_product_ids %}
+                        <span class="badge badge-fire">
+                            <i class="bi bi-fire"></i>
+                        </span>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="card-body">
+                        <h6 class="card-title">{{ product.name|truncatechars:50 }}</h6>
+                        <p class="card-text">{{ product.short_description|truncatechars:100 }}</p>
+                        
+                        <div class="news-meta-divider">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div class="price-value fw-bold">
+                                    {{ product.price|floatformat:"0" }} ₽
+                                </div>
+                                <div class="views-container">
+                                    <div class="text-muted small {% if product.id in popular_product_ids %}popular-views{% endif %}">
+                                        <i class="bi bi-eye me-1"></i>{{ product.views }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card-footer">
+                        <a href="{{ product.get_absolute_url }}" class="btn btn-outline-primary">
+                            <i class="bi bi-info-circle"></i> Подробнее
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+    
+    <!-- Новости -->
+    {% if results.articles %}
+    <div class="col-12 mt-4">
+        <h3 class="mb-4">Новости ({{ results.articles.count }})</h3>
+        <div class="row">
+            {% for article in results.articles %}
+            <div class="col-md-4 col-lg-3 mb-4">
+                <a href="{{ article.get_absolute_url }}" class="news-card">
+                    <div class="card-img-container position-relative">
+                        {% if article.image %}
+                        <img src="{{ article.image.url }}" class="card-img-top" alt="{{ article.title }}">
+                        {% else %}
+                        <div class="bg-secondary h-100 d-flex align-items-center justify-content-center">
+                            <i class="bi bi-image text-white display-5"></i>
+                        </div>
+                        {% endif %}
+                        
+                        {% if article.id in new_article_ids %}
+                        <span class="badge badge-new">Новинка</span>
+                        {% endif %}
+                        
+                        {% if article.id in popular_news_ids %}
+                        <span class="badge badge-fire">
+                            <i class="bi bi-fire"></i>
+                        </span>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="card-body">
+                        <h6 class="card-title">{{ article.title|truncatechars:70 }}</h6>
+                        <p class="card-text">{{ article.short_description|truncatechars:100 }}</p>
+                        
+                        <div class="news-meta-divider">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div class="text-muted small {% if article.id in new_article_ids %}date-new{% endif %}">
+                                    <i class="bi bi-calendar"></i> {{ article.created_at|date:"d.m.Y" }}
+                                </div>
+                                <div class="text-muted small {% if article.id in popular_news_ids %}popular-views{% endif %}">
+                                    <i class="bi bi-eye me-1"></i>{{ article.views }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card-footer">
+                        <div class="btn btn-outline-primary">
+                            <i class="bi bi-book"></i> Читать полностью
+                        </div>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+    
+    <!-- Если ничего не найдено -->
+    {% if not results.products and not results.articles %}
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body text-center py-5">
+                <i class="bi bi-search display-1 text-muted mb-3"></i>
+                <h4>Ничего не найдено</h4>
+                <p class="text-muted">Попробуйте изменить поисковый запрос или используйте другие ключевые слова.</p>
+                <div class="mt-4">
+                    <h6>Попробуйте искать по:</h6>
+                    <div class="d-flex justify-content-center flex-wrap gap-2 mt-2">
+                        <a href="?q=кирпич" class="btn btn-outline-secondary btn-sm">кирпич</a>
+                        <a href="?q=бетон" class="btn btn-outline-secondary btn-sm">бетон</a>
+                        <a href="?q=утеплитель" class="btn btn-outline-secondary btn-sm">утеплитель</a>
+                        <a href="?q=инструмент" class="btn btn-outline-secondary btn-sm">инструмент</a>
+                        <a href="?q=технология" class="btn btn-outline-secondary btn-sm">технология</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% else %}
+<div class="card border-0 shadow-sm">
+    <div class="card-body text-center py-5">
+        <div class="mb-4">
+            <div class="display-1 text-primary mb-3">
+                <i class="bi bi-search-heart"></i>
+            </div>
+            <h3 class="fw-bold mb-2">Что вы ищете?</h3>
+            <p class="text-muted fs-5">Введите ключевые слова в поисковую строку выше</p>
+        </div>
+        
+        <hr class="my-5" style="max-width: 200px; margin: 0 auto; opacity: 0.3;">
+        
+        <div class="row mt-5">
+            <div class="col-md-6">
+                <div class="card h-100 border-0 bg-light">
+                    <div class="card-body text-center p-4">
+                        <i class="bi bi-star-fill text-warning display-6 mb-3"></i>
+                        <h5 class="fw-bold">Популярные запросы</h5>
+                        <div class="d-flex flex-wrap justify-content-center gap-2 mt-3" style="max-width: 500px; margin: 0 auto;">
+                            <a href="?q=кирпич" class="btn btn-outline-primary rounded-pill px-3">
+                                <i class="bi bi-bricks"></i> кирпич
+                            </a>
+                            <a href="?q=бетон" class="btn btn-outline-primary rounded-pill px-3">
+                                <i class="bi bi-droplet"></i> бетон
+                            </a>
+                            <a href="?q=утеплитель" class="btn btn-outline-primary rounded-pill px-3">
+                                <i class="bi bi-thermometer-half"></i> утеплитель
+                            </a>
+                            <a href="?q=инструмент" class="btn btn-outline-primary rounded-pill px-3">
+                                <i class="bi bi-tools"></i> инструмент
+                            </a>
+                            <a href="?q=технология" class="btn btn-outline-primary rounded-pill px-3">
+                                <i class="bi bi-cpu"></i> технология
+                            </a>
+                            <a href="?q=цемент" class="btn btn-outline-primary rounded-pill px-3">
+                                <i class="bi bi-box"></i> цемент
+                            </a>
+                            <a href="?q=гипсокартон" class="btn btn-outline-primary rounded-pill px-3">
+                                <i class="bi bi-layout-three-columns"></i> гипсокартон
+                            </a>
+                            <a href="?q=профнастил" class="btn btn-outline-primary rounded-pill px-3">
+                                <i class="bi bi-grid"></i> профнастил
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6 mt-4 mt-md-0">
+                <div class="card h-100 border-0 bg-light">
+                    <div class="card-body text-center p-4">
+                        <i class="bi bi-folder-fill text-primary display-6 mb-3"></i>
+                        <h5 class="fw-bold">По категориям</h5>
+                        <div class="d-flex flex-wrap justify-content-center gap-3 mt-3">
+                            <a href="{% url 'catalog_home' %}" class="btn btn-primary rounded-pill px-4">
+                                <i class="bi bi-box-seam"></i> Все материалы
+                            </a>
+                            <a href="{% url 'news_list' %}" class="btn btn-info rounded-pill px-4 text-white">
+                                <i class="bi bi-newspaper"></i> Все новости
+                            </a>
+                        </div>
+                        <div class="mt-4 pt-2">
+                            <small class="text-muted">
+                                <i class="bi bi-lightbulb"></i> Совет: используйте точные названия для лучших результатов
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

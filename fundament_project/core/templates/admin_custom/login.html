@@ -1,0 +1,160 @@
+{% extends "admin_custom/base.html" %}
+{% load static %}
+
+{% block title %}Вход в админ-панель{% endblock %}
+
+{% block content %}
+<div class="login-container">
+    <div class="login-card">
+        <div class="login-header">
+            <div class="login-logo">
+                <i class="fas fa-cubes"></i>
+                <h2>Фундамент</h2>
+                <p>Административная панель</p>
+            </div>
+        </div>
+        
+        <form method="post" class="login-form">
+            {% csrf_token %}
+            <div class="form-group">
+                <label>
+                    <i class="fas fa-user"></i>
+                    <input type="text" name="username" placeholder="Имя пользователя" required autofocus>
+                </label>
+            </div>
+            
+            <div class="form-group">
+                <label>
+                    <i class="fas fa-lock"></i>
+                    <input type="password" name="password" placeholder="Пароль" required>
+                </label>
+            </div>
+            
+            <button type="submit" class="login-btn">
+                <i class="fas fa-sign-in-alt"></i>
+                <span>Войти</span>
+            </button>
+        </form>
+        
+        <div class="login-footer">
+            <a href="/">← Вернуться на сайт</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .admin-wrapper {
+        display: block;
+    }
+    .admin-sidebar, .admin-header {
+        display: none;
+    }
+    .admin-content {
+        margin: 0;
+        padding: 0;
+    }
+    .login-container {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 100%);
+        padding: 20px;
+    }
+    .login-card {
+        background: #1a1a1a;
+        border-radius: 24px;
+        padding: 40px;
+        width: 100%;
+        max-width: 420px;
+        border: 1px solid #2a2a2a;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    }
+    .login-logo {
+        text-align: center;
+        margin-bottom: 32px;
+    }
+    .login-logo i {
+        font-size: 48px;
+        color: #60a5fa;
+        margin-bottom: 16px;
+    }
+    .login-logo h2 {
+        color: #e5e5e5;
+        font-size: 24px;
+        margin-bottom: 8px;
+    }
+    .login-logo p {
+        color: #9ca3af;
+        font-size: 14px;
+    }
+    .login-form .form-group {
+        margin-bottom: 20px;
+    }
+    .login-form label {
+        display: flex;
+        align-items: center;
+        background: #111111;
+        border: 1px solid #2a2a2a;
+        border-radius: 12px;
+        padding: 4px 16px;
+        transition: all 0.2s;
+    }
+    .login-form label:focus-within {
+        border-color: #60a5fa;
+        box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.1);
+    }
+    .login-form label i {
+        color: #9ca3af;
+        font-size: 18px;
+        margin-right: 12px;
+    }
+    .login-form input {
+        background: transparent;
+        border: none;
+        padding: 14px 0;
+        color: #e5e5e5;
+        font-size: 15px;
+        width: 100%;
+        outline: none;
+    }
+    .login-form input::placeholder {
+        color: #4a4a4a;
+    }
+    .login-btn {
+        width: 100%;
+        background: #60a5fa;
+        border: none;
+        border-radius: 12px;
+        padding: 14px;
+        color: white;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        transition: all 0.2s;
+    }
+    .login-btn:hover {
+        background: #3b82f6;
+        transform: translateY(-1px);
+    }
+    .login-footer {
+        margin-top: 24px;
+        text-align: center;
+    }
+    .login-footer a {
+        color: #9ca3af;
+        text-decoration: none;
+        font-size: 14px;
+        transition: color 0.2s;
+    }
+    .login-footer a:hover {
+        color: #60a5fa;
+    }
+</style>
+{% endblock %}

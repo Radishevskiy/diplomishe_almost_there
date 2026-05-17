@@ -1,0 +1,183 @@
+{% extends "admin_custom/base.html" %}
+
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <div class="form-card">
+        <div class="form-header">
+            <h2><i class="fas fa-newspaper"></i> {{ title }}</h2>
+        </div>
+        
+        <form method="post" enctype="multipart/form-data" class="form-body">
+            {% csrf_token %}
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Заголовок *</label>
+                    <input type="text" name="title" id="id_title" value="{{ article.title|default:'' }}" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>URL (slug)</label>
+                    <input type="text" name="slug" id="id_slug" value="{{ article.slug|default:'' }}" class="form-control">
+                    <small>Оставьте пустым для автоматической генерации из заголовка.</small>
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Категория</label>
+                    <select name="category">
+                        <option value="">Без категории</option>
+                        {% for cat in categories %}
+                        <option value="{{ cat.id }}" {% if article.category.id == cat.id %}selected{% endif %}>
+                            {{ cat.name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Статус</label>
+                    <select name="status">
+                        <option value="draft" {% if article.status == 'draft' or not article %}selected{% endif %}>📝 Черновик</option>
+                        <option value="published" {% if article.status == 'published' %}selected{% endif %}>✅ Опубликовано</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>Краткое описание *</label>
+                <textarea name="short_description" rows="3" style="max-width: 100%; max-height: 150px; min-height: 80px;" required>{{ article.short_description|default:'' }}</textarea>
+                <small class="form-help">Отображается в списке новостей</small>
+            </div>
+            
+            <div class="form-group">
+                <label>Полное содержание *</label>
+                <textarea name="content" rows="12" style="max-width: 100%; max-height: 400px; min-height: 200px;" required>{{ article.content|default:'' }}</textarea>
+                <small class="form-help">Полный текст статьи</small>
+            </div>
+            
+            <div class="form-group">
+                <label>Изображение</label>
+                <input type="file" name="image" accept="image/*" id="image_input">
+                {% if article.image %}
+                <div class="current-image">
+                    <img src="{{ article.image.url }}" style="max-width: 200px; margin-top: 10px; border-radius: 8px;">
+                    <br>
+                    <small class="form-help">Текущее изображение. Загрузите новое чтобы заменить.</small>
+                </div>
+                {% endif %}
+            </div>
+            
+            <div class="form-group">
+                <label>Теги</label>
+                <div class="tags-selector">
+                    {% if tags %}
+                    <div class="tags-list">
+                        {% for tag in tags %}
+                        <label class="tag-checkbox">
+                            <input type="checkbox" name="tags" value="{{ tag.id }}" 
+                                {% if article and tag in article.tags.all %}checked{% endif %}>
+                            <span class="tag-name"><i class="fas fa-tag"></i> {{ tag.name }}</span>
+                        </label>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i> Нет тегов. 
+                        <a href="{% url 'custom_admin:tag_create' %}" target="_blank">Создать тег</a>
+                    </div>
+                    {% endif %}
+                </div>
+                <small class="form-help">Выберите теги для статьи. Можно выбрать несколько.</small>
+            </div>
+            
+            <div class="form-actions">
+                <a href="{% url 'custom_admin:article_list' %}" class="btn-secondary">
+                    <i class="fas fa-times"></i> Отмена
+                </a>
+                <button type="submit" class="btn-primary">
+                    <i class="fas fa-save"></i> Сохранить статью
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+// Функция транслитерации русских букв в латиницу (работает с любым регистром)
+function transliterateSlug(word) {
+    const map = {
+        'а': 'a', 'б': 'b', 'в': 'v', 'г': 'g', 'д': 'd', 'е': 'e', 'ё': 'yo', 'ж': 'zh',
+        'з': 'z', 'и': 'i', 'й': 'y', 'к': 'k', 'л': 'l', 'м': 'm', 'н': 'n', 'о': 'o',
+        'п': 'p', 'р': 'r', 'с': 's', 'т': 't', 'у': 'u', 'ф': 'f', 'х': 'kh', 'ц': 'ts',
+        'ч': 'ch', 'ш': 'sh', 'щ': 'shch', 'ъ': '', 'ы': 'y', 'ь': '', 'э': 'e', 'ю': 'yu', 'я': 'ya'
+    };
+    let result = '';
+    for (let char of word) {
+        const lowerChar = char.toLowerCase();
+        if (map[lowerChar]) {
+            result += map[lowerChar];
+        } else if (char === ' ') {
+            result += '-';
+        } else if (/[a-z0-9]/i.test(char)) {
+            result += char.toLowerCase();
+        } else {
+            result += '-';
+        }
+    }
+    result = result.replace(/-+/g, '-');
+    result = result.replace(/^-|-$/g, '');
+    return result;
+}
+
+const titleField = document.getElementById('id_title');
+const slugField = document.getElementById('id_slug');
+let userEdited = false;
+
+// Если slug уже заполнен (при редактировании) — считаем, что пользователь его задал
+if (slugField && slugField.value.trim() !== '') {
+    userEdited = true;
+}
+
+if (titleField && slugField) {
+    titleField.addEventListener('input', function() {
+        if (!userEdited) {
+            slugField.value = transliterateSlug(this.value);
+        }
+    });
+    slugField.addEventListener('input', function() {
+        userEdited = true;
+    });
+}
+
+// Предпросмотр изображения (без дублирования)
+const imageInput = document.getElementById('image_input');
+if (imageInput) {
+    imageInput.addEventListener('change', function(e) {
+        const previewDiv = document.querySelector('.current-image');
+        if (this.files && this.files[0]) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                if (previewDiv) {
+                    const img = previewDiv.querySelector('img');
+                    if (img) {
+                        img.src = e.target.result;
+                    } else {
+                        const newImg = document.createElement('img');
+                        newImg.src = e.target.result;
+                        newImg.style.maxWidth = '200px';
+                        newImg.style.marginTop = '10px';
+                        newImg.style.borderRadius = '8px';
+                        previewDiv.appendChild(newImg);
+                    }
+                }
+            };
+            reader.readAsDataURL(this.files[0]);
+        }
+    });
+}
+</script>
+{% endblock %}

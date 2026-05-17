@@ -1,0 +1,272 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/detail_catalog.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card mb-4">
+            <div class="card-body">
+                <!-- Заголовок с кнопкой Назад -->
+                <div class="product-header">
+                    <h1 class="product-title">{{ product.name }}</h1>
+                    <a href="javascript:history.back()" class="btn btn-outline-primary product-back-btn">
+                        <i class="bi bi-arrow-left me-1"></i> Назад
+                    </a>
+                </div>
+                
+                <!-- Навигация по категориям -->
+                <div class="parent-category-info mb-3">
+                    <span class="category-label">Категория:</span>
+                    <a href="{{ product.category.get_absolute_url }}" class="category-link">
+                        <i class="bi bi-folder-fill"></i> {{ product.category.name }}
+                    </a>
+                    {% if product.subcategory %}
+                    <span class="arrow-icon">→</span>
+                    <a href="{{ product.subcategory.get_absolute_url }}" class="subcategory-link">
+                        <i class="bi bi-folder-fill"></i> {{ product.subcategory.name }}
+                    </a>
+                    {% endif %}
+                </div>
+                
+                <!-- Дата и просмотры -->
+                <div class="product-stats">
+                    <div class="stat-item {% if is_new %}date-new{% endif %}">
+                        <i class="bi bi-calendar"></i> {{ product.created_at|date:"d.m.Y" }}
+                    </div>
+                    <div class="stat-item {% if is_popular %}views-popular{% endif %}">
+                        <i class="bi bi-eye"></i> {{ product.views }} просмотров
+                    </div>
+                </div>
+                
+                <!-- Изображения -->
+                <div class="row mb-4">
+                    <div class="col-md-8">
+                        <div class="product-image-container">
+                            {% with product.get_additional_images as additional_images %}
+                                {% if additional_images %}
+                                <div class="image-hint" id="imageHint">
+                                    <i class="bi bi-info-circle-fill"></i>
+                                </div>
+                                {% endif %}
+                            {% endwith %}
+                            {% if is_new %}
+                            <span class="badge badge-new">Новинка</span>
+                            {% endif %}
+                            {% if is_popular %}
+                            <span class="badge badge-popular">
+                                <i class="bi bi-fire"></i>
+                            </span>
+                            {% endif %}
+                            <img id="mainImage" src="{{ product.get_main_image_url }}" class="main-image" alt="{{ product.name }}">
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-4 d-flex align-items-center">
+                        <div class="w-100">
+                            <h6 class="gallery-title">Другие изображения:</h6>
+                            <div class="row g-2" id="thumbnailGallery">
+                                {% with product.get_additional_images as additional_images %}
+                                    {% for img in additional_images|slice:":6" %}
+                                        <div class="col-6">
+                                            <img src="{{ img.url }}" 
+                                                 class="thumbnail-img real" 
+                                                 data-full-src="{{ img.url }}"
+                                                 data-original-src="{{ img.url }}"
+                                                 alt="{{ img.alt }}">
+                                        </div>
+                                    {% endfor %}
+                                    {% with additional_images|length as img_count %}
+                                        {% if img_count < 6 %}
+                                            {% for i in "123456"|make_list %}
+                                                {% if forloop.counter0 >= img_count %}
+                                                    <div class="col-6">
+                                                        <img src="{% static 'images/no-image.jpg' %}" 
+                                                             class="thumbnail-img placeholder" 
+                                                             alt="Изображение отсутствует">
+                                                    </div>
+                                                {% endif %}
+                                            {% endfor %}
+                                        {% endif %}
+                                    {% endwith %}
+                                {% endwith %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Краткое описание -->
+                {% if product.short_description %}
+                <div class="short-description-wrapper mb-4">
+                    <div class="short-description-block">
+                        <div class="short-description-text">
+                            {{ product.short_description }}
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+                
+                <!-- Полное описание -->
+                {% if product.full_description %}
+                <div class="mb-4">
+                    <h4 class="mb-3">Подробное описание</h4>
+                    <div class="product-description">
+                        {{ product.full_description|linebreaks }}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <!-- Характеристики -->
+        <div class="card mb-4 characteristics-card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-card-checklist"></i> Характеристики</h5>
+            </div>
+            <div class="characteristics-body">
+                {% if product.characteristics %}
+                <div class="table-responsive">
+                    <table class="table table-striped specs-table">
+                        <tbody>
+                            {% for key, value in product.characteristics.items %}
+                            <tr>
+                                <th>{{ key }}</th>
+                                <td>{{ value }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="bi bi-info-circle display-4 text-muted mb-3"></i>
+                    <h5 class="text-muted">Характеристики не указаны</h5>
+                    <p class="text-muted mb-0">Информация о характеристиках данного товара пока отсутствует</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Стоимость товара -->
+        <div class="card mb-4 price-card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-tag"></i> Стоимость товара</h5>
+            </div>
+            <div class="card-body text-center py-4">
+                <div class="price-value mb-2">{{ product.price|floatformat:"0" }} ₽</div>
+            </div>
+        </div>
+        
+        <!-- Наличие -->
+        <div class="card mb-4 stock-card {% if product.in_stock %}in-stock{% else %}out-of-stock{% endif %}">
+            <div class="card-header">
+                <i class="bi bi-box-seam me-2"></i> Наличие на складе
+            </div>
+            <div class="card-body text-center">
+                <div class="stock-quantity mb-1">
+                    {% if product.in_stock %}{{ product.stock }} шт.{% else %}0 шт.{% endif %}
+                </div>
+                <div class="fw-semibold">
+                    {% if product.in_stock %}
+                        <i class="bi bi-check-circle"></i> В наличии
+                    {% else %}
+                        <i class="bi bi-x-circle"></i> Нет в наличии
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Заказать -->
+        <div class="card mb-4 order-card">
+            <div class="card-header">
+                <i class="bi bi-cart-check me-2"></i> Оформление заказа
+            </div>
+            <div class="card-body">
+                <div class="order-info">
+                    <i class="bi bi-info-circle"></i>
+                    {% if product.in_stock %}
+                        Вы будете перенаправлены на страницу контактов для отправки сообщения о заказе товара. Наши менеджеры свяжутся с вами в ближайшее время.
+                    {% else %}
+                        Товара нет в наличии. Оставьте заявку на странице контактов, и как только необходимое количество товара появится на складе, мы свяжемся с вами.
+                    {% endif %}
+                </div>
+                <a href="{% url 'contacts' %}?product={{ product.id }}&action=order" class="btn-order">
+                    <i class="bi bi-cart-check"></i> Заказать товар
+                </a>
+                <small class="text-muted d-block text-center mt-2">Нажмите для оформления заказа</small>
+            </div>
+        </div>
+        
+        <!-- Кнопки Наверх и Весь каталог -->
+        <div class="action-buttons">
+            <a href="{% url 'catalog_home' %}" class="action-btn">
+                <i class="bi bi-grid"></i> Весь каталог
+            </a>
+            <button class="action-btn" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
+                <i class="bi bi-arrow-up"></i> Наверх
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Блок "Вам также может понравиться" -->
+{% if recommended_products %}
+<div class="row mt-4">
+    <div class="col-12 recommended-section">
+        <div class="card">
+            <div class="card-header bg-primary text-white py-2">
+                <h5 class="mb-0" style="font-size: 1rem;">
+                    <i class="bi bi-stars me-2"></i>Вам также может понравиться
+                </h5>
+            </div>
+            <div class="card-body p-3">
+                <div class="row recommended-products-wrapper">
+                    {% for rec_product in recommended_products %}
+                    <div class="col-md-3 col-sm-6 col-6">
+                        <div class="recommended-product-card">
+                            <div class="recommended-product-img">
+                                <img src="{{ rec_product.get_main_image_url }}" alt="{{ rec_product.name }}">
+                                {% if rec_product.id in new_product_ids_recommended %}
+                                <span class="badge badge-new">Новинка</span>
+                                {% endif %}
+                                {% if rec_product.id in popular_product_ids_recommended %}
+                                <span class="badge badge-popular">
+                                    <i class="bi bi-fire"></i>
+                                </span>
+                                {% endif %}
+                            </div>
+                            <div class="recommended-product-body">
+                                <div class="recommended-product-title">{{ rec_product.name|truncatechars:50 }}</div>
+                                <div class="recommended-product-description">{{ rec_product.short_description|truncatechars:60 }}</div>
+                                <div class="recommended-product-divider"></div>
+                                <div class="recommended-product-footer">
+                                    <div class="recommended-product-price">{{ rec_product.price|floatformat:"0" }} ₽</div>
+                                    <div class="recommended-product-views {% if rec_product.id in popular_product_ids_recommended %}popular{% endif %}">
+                                        <i class="bi bi-eye"></i> {{ rec_product.views }}
+                                    </div>
+                                </div>
+                            </div>
+                            <a href="{{ rec_product.get_absolute_url }}" class="recommended-product-btn">
+                                <i class="bi bi-info-circle"></i> Подробнее
+                            </a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/detail_catalog.js' %}"></script>
+{% endblock %}

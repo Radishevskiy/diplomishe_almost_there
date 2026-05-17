@@ -1,0 +1,145 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}Фундамент{% endblock %}</title>
+<meta name="description" content="Информационная система о строительстве. Новости, каталог материалов, технологии.">
+<meta name="keywords" content="строительство, материалы, технологии, фундамент, новости, каталог">
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    
+    {% block extra_css %}{% endblock %}
+    
+</head>
+<body>
+<!-- Навигация -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+    <div class="container">
+        <!-- Логотип слева -->
+        <a class="navbar-brand" href="{% url 'home' %}">
+            <i class="bi bi-house-gear-fill"></i> Фундамент
+        </a>
+        
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <!-- Вкладки по центру -->
+            <ul class="navbar-nav mx-auto">
+                <li class="nav-item">
+                    <a class="nav-link {% if page == 'home' %}active{% endif %}" href="{% url 'home' %}">Главная</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if page == 'news' %}active{% endif %}" href="{% url 'news_list' %}">Новости</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if page == 'catalog' %}active{% endif %}" href="{% url 'catalog_home' %}">Каталог</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if page == 'contacts' %}active{% endif %}" href="{% url 'contacts' %}">Контакты</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if page == 'about' %}active{% endif %}" href="{% url 'about' %}">О нас</a>
+                </li>
+            </ul>
+            
+            <!-- Поиск и Админка справа -->
+            <div class="d-flex">
+                <form class="d-flex me-2" action="{% url 'search' %}" method="get">
+                    <input class="form-control form-control-sm" type="search" name="q" placeholder="Поиск..." aria-label="Search">
+                    <button class="btn btn-outline-light btn-sm ms-1" type="submit">
+                        <i class="bi bi-search"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</nav>
+
+    <!-- Сообщения -->
+    <div class="container mt-3">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    </div>
+    <!-- Основной контент -->
+<main class="{% block main_class %}container{% endblock %}">
+        {% block content %}
+        {% endblock %}
+    </main>
+<!-- Футер -->
+<footer class="bg-dark text-light pt-4 pb-4 mt-5">
+    <div class="container-fluid px-5">
+        <div class="row">
+            <!-- Колонка 1 - информация -->
+            <div class="col-lg-3 col-md-6 mb-3 mb-lg-0">
+                <h5 class="mb-3 fs-5 fw-semibold"><i class="bi bi-house-gear-fill me-2"></i>"Фундамент"</h5>
+                <p class="text-secondary mb-0" style="font-size: 0.95rem; line-height: 1.5;">Все о строительстве: материалы, технологии, новости. <br>Ваш надежный помощник.</p>
+            </div>
+            
+            <!-- Колонка 2 - контакты -->
+            <div class="col-lg-3 col-md-6 mb-3 mb-lg-0">
+                <h5 class="mb-3 fs-5 fw-semibold">Контакты</h5>
+                <p class="mb-2" style="font-size: 0.95rem;">
+                    <i class="bi bi-envelope me-2"></i>BestFundament@gmail.com
+                </p>
+                <p class="mb-0" style="font-size: 0.95rem;">
+                    <i class="bi bi-telephone me-2"></i>+7 (951) 080-33-30
+                </p>
+            </div>
+            
+            <!-- Колонка 3 - соцсети -->
+            <div class="col-lg-3 col-md-6 mb-3 mb-md-0">
+                <h5 class="mb-3 fs-5 fw-semibold">Мы в соцсетях</h5>
+                <div class="d-flex gap-3">
+        <a href="https://imax.ru/fundament" class="btn btn-outline-light" target="_blank" style="font-size: 0.9rem; padding: 0.4rem 1rem; display: inline-flex; align-items: center;">
+            <i class="bi bi-chat-dots" style="font-size: 1rem; color: #6c757d; margin-right: 6px;"></i>
+            <span style="text-decoration: underline; text-underline-offset: 2px;">Макс</span>
+        </a>
+                    <a href="https://vk.com/BestFundament" class="btn btn-outline-light" target="_blank" style="font-size: 0.9rem; padding: 0.4rem 1rem;">
+                        <i class="bi bi-vk me-1"></i> ВКонтакте
+                    </a>
+                </div>
+            </div>
+            
+<!-- Колонка 4 - быстрые ссылки (в ряд) -->
+<div class="col-lg-3 col-md-6">
+    <h5 class="mb-3 fs-5 fw-semibold">Быстрые ссылки</h5>
+    <div class="d-flex flex-wrap gap-3">
+        <a href="{% url 'home' %}" style="color: #ffffff !important; text-decoration: underline;">Главная</a>
+        <a href="{% url 'news_list' %}" style="color: #ffffff !important; text-decoration: underline;">Новости</a>
+        <a href="{% url 'catalog_home' %}" style="color: #ffffff !important; text-decoration: underline;">Каталог</a>
+        <a href="{% url 'contacts' %}" style="color: #ffffff !important; text-decoration: underline;">Контакты</a>
+        <a href="{% url 'about' %}" style="color: #ffffff !important; text-decoration: underline;">О нас</a>
+    </div>
+</div>
+        </div>
+        
+        <hr class="bg-light my-3 opacity-25">
+        
+        <div class="text-center">
+            <p class="text-secondary mb-0" style="font-size: 0.9rem;">
+                &copy; 2026 Информационная система "Фундамент". Все права защищены.
+            </p>
+        </div>
+    </div>
+</footer>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{% static 'js/main.js' %}"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/static/js/main.js"></script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

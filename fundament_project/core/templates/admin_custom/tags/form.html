@@ -1,0 +1,93 @@
+{% extends "admin_custom/base.html" %}
+
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <div class="form-card">
+        <div class="form-header">
+            <h2><i class="fas fa-tag"></i> {{ title }}</h2>
+        </div>
+        
+        <form method="post" class="form-body">
+            {% csrf_token %}
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Название тега *</label>
+                    <input type="text" name="name" id="id_name" value="{{ tag.name|default:'' }}" required>
+                    <small class="form-help">Например: строительство, фундамент, материалы</small>
+                </div>
+                
+                <div class="form-group">
+                    <label>URL (slug)</label>
+                    <input type="text" name="slug" id="id_slug" value="{{ tag.slug|default:'' }}" placeholder="автоматически из названия">
+                    <small class="form-help">Будет использоваться в URL: /news/tag/ваш-slug/</small>
+                </div>
+            </div>
+            
+            <div class="form-actions">
+                <a href="{% url 'custom_admin:tag_list' %}" class="btn-secondary">
+                    <i class="fas fa-times"></i> Отмена
+                </a>
+                <button type="submit" class="btn-primary">
+                    <i class="fas fa-save"></i> Сохранить
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+// Функция транслитерации русских букв в латиницу (работает с любым регистром)
+function transliterateSlug(word) {
+    const map = {
+        'а': 'a', 'б': 'b', 'в': 'v', 'г': 'g', 'д': 'd', 'е': 'e', 'ё': 'yo', 'ж': 'zh',
+        'з': 'z', 'и': 'i', 'й': 'y', 'к': 'k', 'л': 'l', 'м': 'm', 'н': 'n', 'о': 'o',
+        'п': 'p', 'р': 'r', 'с': 's', 'т': 't', 'у': 'u', 'ф': 'f', 'х': 'kh', 'ц': 'ts',
+        'ч': 'ch', 'ш': 'sh', 'щ': 'shch', 'ъ': '', 'ы': 'y', 'ь': '', 'э': 'e', 'ю': 'yu', 'я': 'ya'
+    };
+    
+    let result = '';
+    for (let char of word) {
+        const lowerChar = char.toLowerCase();
+        if (map[lowerChar]) {
+            result += map[lowerChar];
+        } else if (char === ' ') {
+            result += '-';
+        } else if (/[a-z0-9]/i.test(char)) {
+            result += char.toLowerCase();
+        } else {
+            result += '-';
+        }
+    }
+    result = result.replace(/-+/g, '-');
+    result = result.replace(/^-|-$/g, '');
+    return result;
+}
+
+// Автогенерация slug из названия тега
+const nameField = document.getElementById('id_name');
+const slugField = document.getElementById('id_slug');
+let userEdited = false;
+
+if (nameField && slugField) {
+    // Если slug пустой или равен названию в момент загрузки
+    if (!slugField.value || slugField.value === '') {
+        userEdited = false;
+    } else {
+        userEdited = true;
+    }
+    
+    nameField.addEventListener('input', function() {
+        if (!userEdited) {
+            slugField.value = transliterateSlug(this.value);
+        }
+    });
+    
+    slugField.addEventListener('input', function() {
+        userEdited = true;
+    });
+}
+</script>
+{% endblock %}

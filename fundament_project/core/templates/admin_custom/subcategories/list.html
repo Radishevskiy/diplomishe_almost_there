@@ -1,0 +1,110 @@
+{% extends "admin_custom/base.html" %}
+
+{% block page_title %}Подкатегории товаров{% endblock %}
+
+{% block content %}
+<div class="list-container">
+    <div class="list-header">
+        <div class="list-header-left">
+            <h2>Подкатегории товаров</h2>
+            <span class="total-count">Всего: {{ subcategories|length }}</span>
+        </div>
+        <div class="list-header-right">
+            <a href="{% url 'custom_admin:subcategory_create' %}" class="btn-primary">
+                <i class="fas fa-plus"></i> Создать подкатегорию
+            </a>
+        </div>
+    </div>
+    
+    <div class="filter-bar">
+        <form method="get" class="filter-form" style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+            <div class="filter-group" style="display: flex; align-items: center;">
+                <input type="text" name="search" placeholder="Поиск по названию..." value="{{ search }}">
+            </div>
+            <div class="filter-group" style="display: flex; align-items: center;">
+                <button type="submit"><i class="fas fa-search"></i> Поиск</button>
+            </div>
+            {% if search %}
+            <div class="filter-group" style="display: flex; align-items: center;">
+                <a href="{% url 'custom_admin:subcategory_list' %}" class="btn-secondary">Сбросить</a>
+            </div>
+            {% endif %}
+        </form>
+    </div>
+    
+    <div class="table-container">
+        <table class="data-table" style="width: 100%; border-collapse: collapse;">
+            <thead>
+                <tr style="background: #f8f9fa; border-bottom: 1px solid #dee2e6;">
+                    <th style="padding: 12px 8px;">Название</th>
+                    <th style="padding: 12px 8px;">Категория</th>
+                    <th style="padding: 12px 8px;">Описание</th>
+                    <th style="padding: 12px 8px;">Товаров</th>
+                    <th style="padding: 12px 8px;">Статус</th>
+                    <th style="padding: 12px 8px; text-align: center;">Действия</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for subcat in subcategories %}
+                <tr style="border-bottom: 1px solid #dee2e6;">
+                    <td style="padding: 8px; vertical-align: middle;">
+                        <strong>{{ subcat.name }}</strong>
+                        <div class="meta-info" style="font-size: 11px; color: #6c757d;">{{ subcat.slug }}</div>
+                    </td>
+                    <td style="padding: 8px; vertical-align: middle;">
+                        <span class="category-tag">{{ subcat.category.name }}</span>
+                    </td>
+                    <td style="padding: 8px; vertical-align: middle; max-width: 250px;">
+                        {{ subcat.description|truncatechars:80|default:"—" }}
+                    </td>
+                    <td style="padding: 8px; vertical-align: middle;">
+                        <span class="badge-count">{{ subcat.products.count }}</span>
+                    </td>
+                    <td style="padding: 8px; vertical-align: middle;">
+                        {% if subcat.is_active %}
+                        <span class="status-badge success"><i class="fas fa-check-circle"></i> Активна</span>
+                        {% else %}
+                        <span class="status-badge danger"><i class="fas fa-ban"></i> Неактивна</span>
+                        {% endif %}
+                    </td>
+                    <td style="padding: 8px; vertical-align: middle; text-align: center;">
+                        <div style="display: flex; align-items: center; justify-content: center; gap: 4px;">
+                            <a href="{% url 'custom_admin:subcategory_edit' subcat.pk %}" class="action-btn" title="Редактировать" style="display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 6px; text-decoration: none; background: transparent;">
+                                <i class="fas fa-edit" style="color: #495057;"></i>
+                            </a>
+                            <a href="{% url 'custom_admin:subcategory_delete' subcat.pk %}" class="action-btn text-danger" title="Удалить" style="display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 6px; text-decoration: none; background: transparent;">
+                                <i class="fas fa-trash" style="color: #dc3545;"></i>
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="empty-state" style="text-align: center; padding: 40px;">
+                        <i class="fas fa-folder-open"></i>
+                        <p>Нет подкатегорий</p>
+                        <a href="{% url 'custom_admin:subcategory_create' %}" class="btn-primary">Создать первую</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<style>
+.data-table td {
+    vertical-align: middle !important;
+}
+.filter-form {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+.filter-group {
+    display: flex;
+    align-items: center;
+}
+</style>
+{% endblock %}

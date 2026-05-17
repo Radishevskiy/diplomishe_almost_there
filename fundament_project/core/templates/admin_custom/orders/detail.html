@@ -1,0 +1,200 @@
+{% extends "admin_custom/base.html" %}
+
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <div class="form-card">
+        <div class="form-header">
+            <h2><i class="fas fa-shopping-cart"></i> {{ title }}</h2>
+        </div>
+        
+        <form method="post" class="form-body" id="orderForm">
+            {% csrf_token %}
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Номер заказа</label>
+                    <input type="text" value="#{{ order.id }}" disabled>
+                </div>
+                
+                <div class="form-group">
+                    <label>Дата создания</label>
+                    <input type="text" value="{{ order.created_at|date:"d.m.Y H:i:s" }}" disabled>
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Товар</label>
+                    <input type="text" value="{{ order.product.name }}" disabled>
+                </div>
+                
+                <div class="form-group">
+                    <label>Количество в заказе</label>
+                    <input type="number" name="quantity" id="id_quantity" value="{{ order.quantity }}" step="1" min="1">
+                    <span id="stock_warning" style="color: #dc3545; font-size: 12px; display: none;">⚠️ Превышает остаток на складе!</span>
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Цена за единицу</label>
+                    <input type="text" id="id_price_per_unit" value="{{ order.product.price }} ₽" disabled>
+                </div>
+                
+                <div class="form-group">
+                    <label>Общая сумма</label>
+                    <input type="text" id="id_total_price" value="{{ order.total_price_formatted }}" disabled style="font-weight: bold; color: #dc3545;">
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label>На складе</label>
+                    <input type="text" id="id_stock" value="{{ order.product.stock }} шт." disabled>
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group" style="flex: 1;">
+                    <label>Клиент</label>
+                    <input type="text" name="customer_name" value="{{ order.customer_name }}" required>
+                </div>
+                
+                <div class="form-group" style="flex: 1;">
+                    <label>Телефон</label>
+                    <input type="text" name="customer_phone" value="{{ order.customer_phone }}" required>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" name="customer_email" value="{{ order.customer_email }}" required>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Способ получения</label>
+                    <select name="delivery_method" id="id_delivery_method">
+                        <option value="pickup" {% if order.delivery_method == 'pickup' %}selected{% endif %}>Самовывоз</option>
+                        <option value="delivery" {% if order.delivery_method == 'delivery' %}selected{% endif %}>Доставка</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Способ оплаты</label>
+                    <select name="payment_method">
+                        <option value="cash" {% if order.payment_method == 'cash' %}selected{% endif %}>Наличные</option>
+                        <option value="card" {% if order.payment_method == 'card' %}selected{% endif %}>Безналичная оплата</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div id="pickup_point_block" class="form-group" {% if order.delivery_method != 'pickup' %}style="display: none;"{% endif %}>
+                <label>Пункт самовывоза</label>
+                <select name="pickup_point">
+                    <option value="pochta" {% if order.pickup_point == 'pochta' %}selected{% endif %}>Магазин на Почтовой, 17</option>
+                    <option value="puchkovka" {% if order.pickup_point == 'puchkovka' %}selected{% endif %}>Магазин на Пучковке, 17А</option>
+                    <option value="magistral" {% if order.pickup_point == 'magistral' %}selected{% endif %}>Магазин на Магистральном, 17</option>
+                </select>
+            </div>
+            
+            <div id="delivery_address_block" class="form-group" {% if order.delivery_method != 'delivery' %}style="display: none;"{% endif %}>
+                <label>Адрес доставки</label>
+                <textarea name="delivery_address" rows="2" style="max-width: 100%; max-height: 100px; min-height: 60px;">{{ order.delivery_address|default:'' }}</textarea>
+            </div>
+            
+            <div class="form-group">
+                <label>Комментарий к заказу</label>
+                <textarea name="comment" rows="3" style="max-width: 100%; max-height: 150px; min-height: 80px;">{{ order.comment|default:'' }}</textarea>
+                <small class="form-help">Необязательное поле</small>
+            </div>
+            
+            <div class="form-group">
+                <label>Статус заказа</label>
+                <select name="status" id="id_status">
+                    <option value="new" {% if order.status == 'new' %}selected{% endif %}>🆕 Новый</option>
+                    <option value="processing" {% if order.status == 'processing' %}selected{% endif %}>🔄 В обработке</option>
+                    <option value="completed" {% if order.status == 'completed' %}selected{% endif %}>✅ Обработан</option>
+                    <option value="cancelled" {% if order.status == 'cancelled' %}selected{% endif %}>❌ Отменен</option>
+                </select>
+            </div>
+            
+            <div class="form-actions">
+                <a href="{% url 'custom_admin:order_list' %}" class="btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Назад к списку
+                </a>
+                <button type="submit" class="btn-primary">
+                    <i class="fas fa-save"></i> Сохранить изменения
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+// Динамический пересчет общей суммы при изменении количества и проверка остатка
+const quantityInput = document.getElementById('id_quantity');
+const statusSelect = document.getElementById('id_status');
+const pricePerUnit = {{ order.product.price }};
+const totalPriceInput = document.getElementById('id_total_price');
+const stockValue = {{ order.product.stock }};
+const stockWarning = document.getElementById('stock_warning');
+
+function updateTotalAndStockWarning() {
+    const quantity = parseInt(quantityInput.value) || 0;
+    const total = quantity * pricePerUnit;
+    totalPriceInput.value = total.toLocaleString('ru-RU') + ' ₽';
+    
+    // Если количество превышает остаток на складе
+    if (quantity > stockValue) {
+        stockWarning.style.display = 'inline-block';
+        quantityInput.style.color = '#dc3545';
+        quantityInput.style.fontWeight = 'bold';
+        // Блокируем возможность изменить статус на "Обработан"
+        if (statusSelect) {
+            const completedOption = statusSelect.querySelector('option[value="completed"]');
+            if (completedOption) {
+                completedOption.disabled = true;
+                if (statusSelect.value === 'completed') {
+                    statusSelect.value = 'processing';
+                }
+            }
+        }
+    } else {
+        stockWarning.style.display = 'none';
+        quantityInput.style.color = '';
+        quantityInput.style.fontWeight = '';
+        if (statusSelect) {
+            const completedOption = statusSelect.querySelector('option[value="completed"]');
+            if (completedOption) {
+                completedOption.disabled = false;
+            }
+        }
+    }
+}
+
+if (quantityInput && totalPriceInput) {
+    quantityInput.addEventListener('input', updateTotalAndStockWarning);
+    updateTotalAndStockWarning();
+}
+
+// Показ/скрытие блоков доставки/самовывоза
+const deliveryMethod = document.getElementById('id_delivery_method');
+const pickupBlock = document.getElementById('pickup_point_block');
+const deliveryBlock = document.getElementById('delivery_address_block');
+
+if (deliveryMethod && pickupBlock && deliveryBlock) {
+    deliveryMethod.addEventListener('change', function() {
+        if (this.value === 'pickup') {
+            pickupBlock.style.display = 'block';
+            deliveryBlock.style.display = 'none';
+        } else {
+            pickupBlock.style.display = 'none';
+            deliveryBlock.style.display = 'block';
+        }
+    });
+}
+</script>
+{% endblock %}

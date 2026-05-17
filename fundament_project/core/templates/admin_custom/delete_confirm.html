@@ -1,0 +1,26 @@
+{% extends "admin_custom/base.html" %}
+
+{% block page_title %}Удаление{% endblock %}
+
+{% block content %}
+<div class="delete-confirm">
+    <div class="form-card" style="max-width: 500px; margin: 0 auto; padding-bottom: 30px;">
+    <div class="delete-icon">
+        <i class="fas fa-exclamation-triangle"></i>
+    </div>
+    <h2>Удаление {{ type_name }}</h2>
+    <p>Вы уверены, что хотите удалить <strong>"{{ object }}"</strong>?</p>
+    <p class="text-danger" style="font-size: 13px;">Это действие невозможно отменить!</p>
+    
+    <form method="post" class="delete-actions">
+        {% csrf_token %}
+        <a href="{{ cancel_url|default:request.META.HTTP_REFERER|default:'/' }}" class="btn-secondary">
+            <i class="fas fa-times"></i> Отмена
+        </a>
+        <button type="submit" class="btn-danger">
+            <i class="fas fa-trash"></i> Удалить
+        </button>
+    </form>
+</div>
+</div>
+{% endblock %}

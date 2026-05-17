@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Админ панель{% endblock %} | Фундамент</title>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome 6 (иконки) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'admin_custom/css/style.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <div class="admin-wrapper">
+        <!-- Сайдбар -->
+        <aside class="admin-sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i class="fas fa-cubes"></i>
+                    <span>Фундамент</span>
+                    <small>Admin</small>
+                </div>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-section-title">Основное</div>
+                    <a href="{% url 'custom_admin:dashboard' %}" class="nav-item {% if active_menu == 'dashboard' %}active{% endif %}">
+                        <i class="fas fa-chart-line"></i>
+                        <span>Дашборд</span>
+                    </a>
+                </div>
+                
+<div class="nav-section">
+    <div class="nav-section-title">Контент</div>
+    <a href="{% url 'custom_admin:article_list' %}" class="nav-item {% if active_menu == 'articles' %}active{% endif %}">
+        <i class="fas fa-newspaper"></i>
+        <span>Статьи</span>
+    </a>
+    <a href="{% url 'custom_admin:category_list' %}" class="nav-item {% if active_menu == 'categories' %}active{% endif %}">
+        <i class="fas fa-tags"></i>
+        <span>Категории статей</span>
+    </a>
+    <a href="{% url 'custom_admin:tag_list' %}" class="nav-item {% if active_menu == 'tags' %}active{% endif %}">
+        <i class="fas fa-hashtag"></i>
+        <span>Теги</span>
+    </a>
+</div>
+                
+                <div class="nav-section">
+                    <div class="nav-section-title">Каталог</div>
+                    <a href="{% url 'custom_admin:product_list' %}" class="nav-item {% if active_menu == 'products' %}active{% endif %}">
+                        <i class="fas fa-box"></i>
+                        <span>Товары</span>
+                    </a>
+                    <a href="{% url 'custom_admin:product_category_list' %}" class="nav-item {% if active_menu == 'product_categories' %}active{% endif %}">
+                        <i class="fas fa-folder-tree"></i>
+                        <span>Категории товаров</span>
+                    </a>
+                    <a href="{% url 'custom_admin:subcategory_list' %}" class="nav-item {% if active_menu == 'subcategories' %}active{% endif %}">
+                        <i class="fas fa-sitemap"></i>
+                        <span>Подкатегории</span>
+                    </a>
+                </div>
+                
+                <div class="nav-section">
+                    <div class="nav-section-title">Заказы</div>
+                    <a href="{% url 'custom_admin:order_list' %}" class="nav-item {% if active_menu == 'orders' %}active{% endif %}">
+                        <i class="fas fa-shopping-cart"></i>
+                        <span>Заказы</span>
+                        {% if order_new_count %}
+                        <span class="badge">{{ order_new_count }}</span>
+                        {% endif %}
+                    </a>
+                </div>
+                
+                <div class="nav-section">
+                    <div class="nav-section-title">Сообщения</div>
+                    <a href="{% url 'custom_admin:message_list' %}" class="nav-item {% if active_menu == 'messages' %}active{% endif %}">
+                        <i class="fas fa-envelope"></i>
+                        <span>Сообщения</span>
+                        {% if message_new_count %}
+                        <span class="badge">{{ message_new_count }}</span>
+                        {% endif %}
+                    </a>
+                </div>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <i class="fas fa-user-circle"></i>
+                    <div class="user-details">
+                        <span class="user-name">{{ request.user.username }}</span>
+                        <span class="user-role">{% if request.user.is_superuser %}Супер admin{% else %}Admin{% endif %}</span>
+                    </div>
+                </div>
+                <a href="{% url 'custom_admin:logout' %}" class="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Выйти</span>
+                </a>
+            </div>
+        </aside>
+        
+        <!-- Основной контент -->
+        <main class="admin-main">
+            <header class="admin-header">
+                <div class="header-left">
+                    <button class="sidebar-toggle" id="sidebarToggle">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <h1>{% block page_title %}{{ title }}{% endblock %}</h1>
+                </div>
+                <div class="header-right">
+                    <a href="/" class="header-btn">
+                        <i class="fas fa-external-link-alt"></i>
+                        <span>На сайт</span>
+                    </a>
+                </div>
+            </header>
+            
+            <div class="admin-content">
+                <!-- Сообщения -->
+                {% if messages %}
+                <div class="messages-container">
+                    {% for message in messages %}
+                    <div class="alert alert-{% if message.tags %}{{ message.tags }}{% else %}info{% endif %}">
+                        <i class="fas {% if message.tags == 'success' %}fa-check-circle{% elif message.tags == 'error' %}fa-exclamation-circle{% else %}fa-info-circle{% endif %}"></i>
+                        {{ message }}
+                        <button class="alert-close">&times;</button>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+                
+                {% block content %}{% endblock %}
+            </div>
+        </main>
+    </div>
+    
+    <script src="{% static 'admin_custom/js/main.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

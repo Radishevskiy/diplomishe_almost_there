@@ -1,0 +1,533 @@
+<!-- list_news.html - новости с фильтрацией и сортировкой -->
+{% extends 'core/base.html' %}
+ {% load static %}
+
+
+ 
+{% block title %}{{ title }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/list_news.css' %}">
+
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Боковая панель с фильтрами и сортировкой -->
+    <div class="col-lg-3">
+        <div class="sidebar-sticky-wrapper">
+            <!-- Карточка с фильтрами -->
+            <div class="card mb-3 filter-card">
+                <div class="card-header bg-primary text-white py-2">
+                    <h6 class="mb-0"><i class="bi bi-funnel"></i> Фильтры и сортировка</h6>
+                </div>
+                <div class="card-body p-2">
+                    <form method="get" action="{% url 'news_list' %}" id="filter-form">
+                        
+                        <!-- Поиск по названию -->
+                        <div class="mb-3">
+                            <div class="filter-search">
+                                <input type="text" 
+                                       class="form-control form-control-sm" 
+                                       name="search" 
+                                       placeholder="Поиск по названию..."
+                                       value="{{ request.GET.search|default:'' }}">
+                            </div>
+                        </div>
+                        
+                        <!-- Аккордеон с фильтрами (кастомный, как в каталоге) -->
+                        <div class="accordion" id="filterAccordion">
+                            
+<!-- Сортировка -->
+<div class="accordion-item filter-accordion">
+    <div class="accordion-header filter-header">
+        <button class="accordion-button filter-toggle-btn collapsed" type="button">
+            <i class="bi bi-sort-down me-2"></i> Сортировка
+        </button>
+    </div>
+    <div class="accordion-collapse filter-content">
+        <div class="accordion-body py-2">
+            <div class="filter-options">
+                <label class="filter-radio {% if request.GET.sort == 'newest' %}active{% endif %}">
+                    <input type="radio" name="sort" value="newest" 
+                           {% if request.GET.sort == 'newest' %}checked{% endif %}>
+                    <span>Сначала новые</span>
+                </label>
+                <label class="filter-radio {% if request.GET.sort == 'oldest' %}active{% endif %}">
+                    <input type="radio" name="sort" value="oldest"
+                           {% if request.GET.sort == 'oldest' %}checked{% endif %}>
+                    <span>Сначала старые</span>
+                </label>
+                <label class="filter-radio {% if request.GET.sort == 'popular' %}active{% endif %}">
+                    <input type="radio" name="sort" value="popular"
+                           {% if request.GET.sort == 'popular' %}checked{% endif %}>
+                    <span>По популярности</span>
+                </label>
+            </div>
+        </div>
+    </div>
+</div>
+                            
+                            <!-- Фильтр по категориям -->
+                            <div class="accordion-item filter-accordion">
+                                <div class="accordion-header filter-header">
+                                    <button class="accordion-button filter-toggle-btn collapsed" type="button">
+                                        <i class="bi bi-folder me-2"></i> Категории
+                                    </button>
+                                </div>
+                                <div class="accordion-collapse filter-content">
+                                    <div class="accordion-body py-2">
+                                        <div class="filter-options">
+                                            <label class="filter-checkbox {% if not request.GET.category %}active{% endif %}">
+                                                <input type="radio" name="category" value="" 
+                                                       {% if not request.GET.category %}checked{% endif %}>
+                                                <span>Все категории</span>
+                                            </label>
+                                            {% for category in categories %}
+                                            <label class="filter-checkbox {% if request.GET.category == category.slug %}active{% endif %}">
+                                                <input type="radio" name="category" value="{{ category.slug }}"
+                                                       {% if request.GET.category == category.slug %}checked{% endif %}>
+                                                <span>{{ category.name }} ({{ category.article_count }})</span>
+                                            </label>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+<!-- Фильтр по тегам -->
+<div class="accordion-item filter-accordion">
+    <div class="accordion-header filter-header">
+        <button class="accordion-button filter-toggle-btn collapsed" type="button">
+            <i class="bi bi-tags me-2"></i> Теги
+        </button>
+    </div>
+    <div class="accordion-collapse filter-content">
+        <div class="accordion-body py-2">
+            <!-- Список тегов -->
+            <div class="tag-filters-container">
+                <div class="tag-filters">
+                    {% for tag in tags %}
+                    <a href="#" class="tag-filter-item {% if tag.slug in selected_tags %}active{% endif %}" 
+                       data-tag="{{ tag.slug }}" data-tag-name="{{ tag.name }}">
+                        <i class="bi bi-tag"></i>
+                        <span>{{ tag.name }} ({{ tag.article_count }})</span>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <!-- Фраза под тегами -->
+            <small class="text-muted d-block mt-1">Выберите один или несколько тегов</small>
+            
+            <!-- Контейнер для отображения выбранных тегов - ПОСЛЕ фразы -->
+            <div class="selected-tags-container" id="selected-tags-display">
+                <!-- Выбранные теги будут отображаться здесь -->
+            </div>
+            
+            <input type="hidden" name="tags" id="selected-tags" value="{{ request.GET.tags|default:'' }}">
+        </div>
+    </div>
+</div>
+                            
+                            <!-- Фильтр по дате -->
+                            <div class="accordion-item filter-accordion">
+                                <div class="accordion-header filter-header">
+                                    <button class="accordion-button filter-toggle-btn collapsed" type="button">
+                                        <i class="bi bi-calendar-range me-2"></i> Период
+                                    </button>
+                                </div>
+                                <div class="accordion-collapse filter-content">
+                                    <div class="accordion-body py-2">
+                                        <div class="filter-options">
+                                            <label class="filter-radio {% if not request.GET.period %}active{% endif %}">
+                                                <input type="radio" name="period" value="" 
+                                                    {% if not request.GET.period %}checked{% endif %}>
+                                                <span>За все время</span>
+                                            </label>
+                                            <label class="filter-radio {% if request.GET.period == 'day' %}active{% endif %}">
+                                                <input type="radio" name="period" value="day"
+                                                    {% if request.GET.period == 'day' %}checked{% endif %}>
+                                                <span>За сутки</span>
+                                            </label>
+                                            <label class="filter-radio {% if request.GET.period == 'week' %}active{% endif %}">
+                                                <input type="radio" name="period" value="week"
+                                                    {% if request.GET.period == 'week' %}checked{% endif %}>
+                                                <span>За неделю</span>
+                                            </label>
+                                            <label class="filter-radio {% if request.GET.period == 'month' %}active{% endif %}">
+                                                <input type="radio" name="period" value="month"
+                                                    {% if request.GET.period == 'month' %}checked{% endif %}>
+                                                <span>За месяц</span>
+                                            </label>
+                                            <label class="filter-radio {% if request.GET.period == 'year' %}active{% endif %}">
+                                                <input type="radio" name="period" value="year"
+                                                    {% if request.GET.period == 'year' %}checked{% endif %}>
+                                                <span>За год</span>
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Скрытые поля для пагинации -->
+                        <input type="hidden" name="page" value="1" id="page-input">
+                        
+                        <!-- Кнопки фильтрации -->
+                        <div class="filter-buttons">
+                            <button type="submit" class="btn btn-primary btn-sm">
+                                <i class="bi bi-filter-circle"></i> Применить
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary btn-sm" id="reset-filters-btn">
+                                <i class="bi bi-x-circle"></i> Сбросить
+                            </button>
+                        </div>
+                        
+                        <!-- Отображение активных фильтров -->
+                        {% if has_active_filters %}
+                        <div class="active-filters-container">
+                            <small class="text-muted d-block mb-2"><i class="bi bi-funnel-fill"></i> Активные фильтры:</small>
+                            
+                            <!-- Поиск -->
+                            {% if request.GET.search %}
+                            <div class="filter-category-group">
+                                <div class="filter-category-title">
+                                    <i class="bi bi-search"></i> Поиск
+                                </div>
+                                <div class="filter-category-values">
+                                    <span class="filter-value-badge">
+                                        "{{ request.GET.search }}"
+                                        <span class="remove-filter" data-filter="search">×</span>
+                                    </span>
+                                </div>
+                            </div>
+                            {% endif %}
+                            
+                            <!-- Категория -->
+                            {% if request.GET.category %}
+                                {% for category in categories %}
+                                    {% if category.slug == request.GET.category %}
+                                    <div class="filter-category-group">
+                                        <div class="filter-category-title">
+                                            <i class="bi bi-folder"></i> Категория
+                                        </div>
+                                        <div class="filter-category-values">
+                                            <span class="filter-value-badge">
+                                                {{ category.name }}
+                                                <span class="remove-filter" data-filter="category" data-value="">×</span>
+                                            </span>
+                                        </div>
+                                    </div>
+                                    {% endif %}
+                                {% endfor %}
+                            {% endif %}
+                            
+                            <!-- Теги -->
+                            {% if selected_tags %}
+                            <div class="filter-category-group">
+                                <div class="filter-category-title">
+                                    <i class="bi bi-tags"></i> Теги
+                                </div>
+                                <div class="filter-category-values">
+                                    {% for tag_slug in selected_tags %}
+                                        {% for tag in tags %}
+                                            {% if tag.slug == tag_slug %}
+                                            <span class="filter-value-badge">
+                                                {{ tag.name }}
+                                                <span class="remove-filter" data-filter="tag" data-value="{{ tag.slug }}">×</span>
+                                            </span>
+                                            {% endif %}
+                                        {% endfor %}
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            {% endif %}
+                            
+                            <!-- Период -->
+                            {% if request.GET.period %}
+                            <div class="filter-category-group">
+                                <div class="filter-category-title">
+                                    <i class="bi bi-calendar-range"></i> Период
+                                </div>
+                                <div class="filter-category-values">
+                                    <span class="filter-value-badge">
+                                        {% if request.GET.period == 'day' %}
+                                        За сутки
+                                        {% elif request.GET.period == 'week' %}
+                                        За неделю
+                                        {% elif request.GET.period == 'month' %}
+                                        За месяц
+                                        {% elif request.GET.period == 'year' %}
+                                        За год
+                                        {% endif %}
+                                        <span class="remove-filter" data-filter="period" data-value="">×</span>
+                                    </span>
+                                </div>
+                            </div>
+                            {% endif %}
+                            
+<!-- Сортировка -->
+{% if request.GET.sort %}
+<div class="filter-category-group">
+    <div class="filter-category-title">
+        <i class="bi bi-sort-down"></i> Сортировка
+    </div>
+    <div class="filter-category-values">
+        <span class="filter-value-badge">
+            {% if request.GET.sort == 'newest' %}
+            Сначала новые
+            {% elif request.GET.sort == 'oldest' %}
+            Сначала старые
+            {% elif request.GET.sort == 'popular' %}
+            По популярности
+            {% endif %}
+            <span class="remove-filter" data-filter="sort" data-value="">×</span>
+        </span>
+    </div>
+</div>
+{% endif %}
+                        </div>
+                        {% endif %}
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Блок с полезной информацией -->
+            <div class="card">
+                <div class="card-header bg-light py-2">
+                    <h6 class="mb-0"><i class="bi bi-lightbulb"></i> Полезная информация</h6>
+                </div>
+                <div class="card-body py-2">
+                    <div class="small">
+                        <p class="mb-2"><strong>Как использовать фильтры:</strong></p>
+                        <ul class="mb-2 ps-3" style="font-size: 0.8rem;">
+                            <li>Выберите категорию для сужения поиска</li>
+                            <li>Используйте теги для точной фильтрации</li>
+                            <li>Сортировка помогает быстро найти нужное</li>
+                            <li>Период ограничивает поиск по времени</li>
+                        </ul>
+                        <p class="mb-0 small text-muted">
+                            <i class="bi bi-info-circle"></i> Самые популярные новости отмечены значком <i class="bi bi-fire text-danger"></i>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+<!-- Основной контент с новостями -->
+<div class="col-lg-9">
+    <h1 class="mb-4"><i class="bi bi-newspaper text-primary"></i> Новости строительства</h1>
+    
+    <!-- Сообщение о примененных фильтрах -->
+    {% if has_active_filters %}
+    <p class="text-muted mb-3">
+        <i class="bi bi-info-circle"></i> Применены фильтры. Показаны отфильтрованные новости.
+    </p>
+    {% endif %}
+    
+    <!-- Новости -->
+    <div class="content-container">
+        
+        <!-- Новости -->
+        <div class="content-container">
+            {% if all_news %}
+            <div class="row" id="news-container">
+                {% for article in all_news %}
+                <div class="col-md-6 col-lg-4 mb-4 news-item {% if forloop.counter > 12 %}hidden-news{% endif %}" 
+                     data-index="{{ forloop.counter0 }}">
+                    <div class="card h-100 news-card">
+                        <div class="card-img-container position-relative">
+                            {% if article.image %}
+                            <img src="{{ article.image.url }}" class="card-img-top" alt="{{ article.title }}">
+                            {% else %}
+                            <div class="bg-secondary h-100 d-flex align-items-center justify-content-center">
+                                <i class="bi bi-image text-white display-4"></i>
+                            </div>
+                            {% endif %}
+                            
+                            {% if article.id in new_article_ids %}
+                            <span class="badge badge-new">Новинка</span>
+                            {% endif %}
+                            
+                            {% if article.id in popular_news_ids %}
+                            <span class="badge bg-danger position-absolute top-0 end-0 m-2">
+                                <i class="bi bi-fire"></i>
+                            </span>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="card-body d-flex flex-column">
+                            {% if article.category %}
+                            <span class="badge bg-primary mb-2 align-self-start">{{ article.category.name }}</span>
+                            {% endif %}
+                            
+                            <h6 class="card-title news-card-title">{{ article.title|truncatechars:60 }}</h6>
+                            
+                            <p class="card-text text-muted news-card-description">
+                                {{ article.short_description|truncatechars:120 }}
+                            </p>
+                            
+                            <div class="news-meta-divider">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div class="text-muted small {% if article.id in new_article_ids %}date-new{% endif %}">
+                                        <i class="bi bi-calendar"></i> {{ article.created_at|date:"d.m.Y" }}
+                                    </div>
+                                    <div class="text-muted small {% if article.id in popular_news_ids %}popular-views{% endif %}">
+                                        <i class="bi bi-eye"></i> {{ article.views }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="card-footer card-footer-btn">
+                            <a href="{% url 'article_detail' article.slug %}" class="btn btn-outline-primary">
+                                Читать полностью
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            
+            {% if all_news|length > 12 %}
+            <div class="news-controls">
+                <button id="load-more-btn" class="btn btn-primary news-control-btn">
+                    <i class="bi bi-chevron-down me-2"></i> Больше новостей
+                </button>
+                <button id="hide-last-btn" class="btn btn-outline-secondary news-control-btn" style="display: none;">
+                    <i class="bi bi-chevron-up me-2"></i> Скрыть последние 
+                </button>
+            </div>
+            {% endif %}
+            
+            {% else %}
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-body text-center py-5">
+                        <i class="bi bi-newspaper display-1 text-muted mb-3"></i>
+                        <h4>Новости не найдены</h4>
+                        <p class="text-muted">
+                            {% if has_active_filters %}
+                            Попробуйте изменить параметры фильтрации или 
+                            <a href="{% url 'news_list' %}" class="text-decoration-none">сбросить фильтры</a>.
+                            {% else %}
+                            Новостей пока нет. Заходите позже!
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        
+        <!-- Пагинация (скрыта) -->
+        {% if page_obj.has_other_pages %}
+        <nav aria-label="Навигация по страницам" class="mt-4" style="display: none;">
+            <ul class="pagination justify-content-center">
+                {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="#" data-page="{{ page_obj.previous_page_number }}" aria-label="Предыдущая">
+                        <span aria-hidden="true">&laquo;</span>
+                    </a>
+                </li>
+                {% else %}
+                <li class="page-item disabled">
+                    <span class="page-link">&laquo;</span>
+                </li>
+                {% endif %}
+
+                {% for num in page_obj.paginator.page_range %}
+                    {% if page_obj.number == num %}
+                    <li class="page-item active">
+                        <span class="page-link">{{ num }}</span>
+                    </li>
+                    {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                    <li class="page-item">
+                        <a class="page-link" href="#" data-page="{{ num }}">{{ num }}</a>
+                    </li>
+                    {% endif %}
+                {% endfor %}
+
+                {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="#" data-page="{{ page_obj.next_page_number }}" aria-label="Следующая">
+                        <span aria-hidden="true">&raquo;</span>
+                    </a>
+                </li>
+                {% else %}
+                <li class="page-item disabled">
+                    <span class="page-link">&raquo;</span>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Стилизованная информационная панель -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="info-panel-styled">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-info-circle me-2"></i> О разделе "Новости"</h5>
+            </div>
+            <div class="card-body">
+                <h6>Что вы найдете в этом разделе:</h6>
+                <ul class="mb-3">
+                    <li><strong>Актуальные новости</strong> строительной отрасли с ежедневными обновлениями</li>
+                    <li><strong>Обзоры строительных материалов</strong> и их применения на практике</li>
+                    <li><strong>Технологии и инновации</strong> в современном строительстве</li>
+                    <li><strong>Нормативные документы</strong> и стандарты в сфере строительства</li>
+                    <li><strong>Советы и рекомендации</strong> от экспертов по выбору материалов</li>
+                    <li><strong>Аналитика рынка</strong> строительных материалов и оборудования</li>
+                </ul>
+                
+                <div class="alert">
+                    <i class="bi bi-newspaper me-2"></i>
+                    <strong>Новости обновляются ежедневно!</strong> Мы публикуем только проверенную информацию от экспертов строительной отрасли. Все материалы проходят тщательную проверку перед публикацией.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script src="{% static 'js/list_news.js' %}"></script>
+
+
+<!-- ====== ПАТЧ ДЛЯ СИНИХ ТЕГОВ (ВСТАВИТЬ ПРЯМО СЮДА) ====== -->
+<style>
+/* ==========================================================
+   СИНИЕ ПЛАШКИ ДЛЯ ВЫБРАННЫХ ТЕГОВ (БЕЗ ИЗМЕНЕНИЯ РАСПОЛОЖЕНИЯ)
+   ========================================================== */
+
+/* Сам тег - синий фон, белый текст */
+.selected-tags-container .selected-tag {
+    background-color: #0d6efd !important;
+    color: white !important;
+    border: none !important;
+    display: inline-block !important;
+    vertical-align: middle !important;
+    padding: 4px 10px !important; /* Оставляем как было */
+    border-radius: 16px !important; /* Закругление, как на 2 скрине */
+    margin: 2px 4px !important; /* Оставляем как было */
+    font-size: 0.9rem !important;
+    line-height: normal !important;
+}
+
+/* Крестик - белый */
+.selected-tags-container .selected-tag .remove-tag {
+    color: rgba(255, 255, 255, 0.9) !important;
+    cursor: pointer !important;
+    margin-left: 4px !important;
+    font-weight: bold !important;
+}
+.selected-tags-container .selected-tag .remove-tag:hover {
+    color: white !important;
+}
+</style>
+
+{% endblock %}
